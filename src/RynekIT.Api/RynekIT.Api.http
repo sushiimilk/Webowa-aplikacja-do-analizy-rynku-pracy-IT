@@ -9,3 +9,13 @@ GET {{Host}}/api/offers?phrase=developer&workMode=Remote&page=1&pageSize=10
 Accept: application/json
 
 ###
+
+GET {{Host}}/api/analytics/summary
+Accept: application/json
+
+###
+
+GET {{Host}}/api/analytics/skills?top=10
+Accept: application/json
+
+###

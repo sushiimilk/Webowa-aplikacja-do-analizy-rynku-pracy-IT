@@ -23,7 +23,7 @@ Offers/
 | `Abstractions/` | Interfejsy, które Infrastructure musi zaimplementować (np. dostęp do bazy) |
 | `Common/` | Drobne klasy wspólne dla wielu przypadków użycia (np. stronicowanie) |
 | `Offers/` | Wyszukiwanie i szczegóły ofert |
-| `Analytics/` | Statystyki i wykresy (do zrobienia) |
+| `Analytics/` | Statystyki rynku: wskaźniki i popularność technologii |
 | `Cv/` | Analiza CV i dopasowanie do oferty (do zrobienia) |
 | `Favorites/` | Ulubione oferty (do zrobienia) |
 
