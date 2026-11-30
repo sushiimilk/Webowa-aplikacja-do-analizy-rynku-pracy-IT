@@ -117,9 +117,10 @@ erDiagram
 Przepływ tagu z Remote OK do słownika:
 
 1. Scraper zapisuje ofertę z tagami do `stg.RawOffers`.
-2. `stg.usp_ProcessRawOffers` normalizuje każdy tag (`LOWER`, `TRIM`, obcięcie do 100 znaków) i jeśli tag jest aliasem, zamienia go na nazwę skilla docelowego.
-3. Tag, którego nie ma w `Skills`, trafia do słownika jako nowy skill z kategorią `Other`.
-4. W każdym przebiegu ETL `dbo.usp_MergeSkillAliases` scala duplikaty: skill, którego nazwa jest aliasem innego skilla, oddaje swoje powiązania z ofertami i CV skillowi docelowemu i jest usuwany. Dzięki temu alias dodany później (np. `vue.js` → `vue` przy istniejącym skillu `vue.js`) zostanie scalony przy następnym uruchomieniu ETL. Łańcuch aliasów (alias wskazuje na skill, który sam jest duplikatem) jest rozwiązywany do skilla końcowego. Cykl aliasów (np. `a` → `b` i `b` → `a`) kończy procedurę błędem 50001 i wymaga ręcznej poprawki `SkillAliases`.
+2. `stg.usp_ProcessRawOffers` normalizuje każdy tag (`LOWER`, `TRIM`, obcięcie do 100 znaków).
+3. W każdym przebiegu ETL `dbo.usp_MergeSkillAliases` scala duplikaty: skill, którego nazwa jest aliasem innego skilla, oddaje swoje powiązania z ofertami i CV skillowi docelowemu i jest usuwany. Dzięki temu alias dodany później (np. `vue.js` → `vue` przy istniejącym skillu `vue.js`) zostanie scalony przy następnym uruchomieniu ETL. Łańcuch aliasów (alias wskazuje na skill, który sam jest duplikatem) jest rozwiązywany do skilla końcowego. Cykl aliasów (np. `a` → `b` i `b` → `a`) kończy procedurę błędem 50001 i wymaga ręcznej poprawki `SkillAliases`.
+4. Dopiero po scaleniu tag będący aliasem jest zamieniany na nazwę skilla docelowego (w tej samej transakcji). Kolejność jest ważna: przy odwrotnej łańcuch aliasów odtwarzałby usunięty duplikat.
+5. Tag, którego nie ma w `Skills`, trafia do słownika jako nowy skill z kategorią `Other`.
 
 Scalenie duplikatów jest nieodwracalne: cofnięcie migracji nie przywróci usuniętych skilli ani ich pierwotnych powiązań.
 

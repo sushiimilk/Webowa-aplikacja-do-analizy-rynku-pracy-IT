@@ -70,22 +70,17 @@ BEGIN
     DELETE FROM #batch WHERE Company IS NULL OR Title IS NULL;
     SET @skipped = @@ROWCOUNT;
 
-    -- #6. tagi na osobne wiersze (z zamiana aliasow na skill docelowy)
+    -- #6. tagi na osobne wiersze (aliasy zamieniane po scaleniu, w #7b)
     CREATE TABLE #tags (
         RawId     bigint        NOT NULL,
         SkillName nvarchar(100) NOT NULL
     );
 
     INSERT INTO #tags (RawId, SkillName)
-    SELECT DISTINCT x.RawId, COALESCE(s.Name, x.Tag)
-    FROM (
-        SELECT b.RawId, LEFT(LOWER(TRIM(t.value)), 100) AS Tag
-        FROM #batch b
-        CROSS APPLY OPENJSON(b.Tags) t
-        WHERE NULLIF(TRIM(t.value), '') IS NOT NULL
-    ) x
-    LEFT JOIN dbo.SkillAliases a ON a.Alias = x.Tag
-    LEFT JOIN dbo.Skills s       ON s.Id = a.SkillId;
+    SELECT DISTINCT b.RawId, LEFT(LOWER(TRIM(t.value)), 100)
+    FROM #batch b
+    CROSS APPLY OPENJSON(b.Tags) t
+    WHERE NULLIF(TRIM(t.value), '') IS NOT NULL;
 
     -- #7. mapowanie wiersz stagingu -> Id oferty
     DECLARE @map TABLE (RawId bigint, OfferId int, Akcja nvarchar(10));
@@ -95,6 +90,14 @@ BEGIN
 
         -- #7a. scalenie skilli, ktore w miedzyczasie dostaly alias (np. dodany recznie)
         EXEC dbo.usp_MergeSkillAliases;
+
+        -- #7b. zamiana aliasow na skill docelowy. Dopiero po scaleniu, bo wtedy cel aliasu
+        --      nie jest juz duplikatem (inaczej przy lancuchu aliasow #10 odtworzylby usuniety skill)
+        UPDATE tg
+        SET SkillName = s.Name
+        FROM #tags tg
+        JOIN dbo.SkillAliases a ON a.Alias = tg.SkillName
+        JOIN dbo.Skills s       ON s.Id = a.SkillId;
 
         -- #8. nowe firmy
         INSERT INTO dbo.Companies (Name)
