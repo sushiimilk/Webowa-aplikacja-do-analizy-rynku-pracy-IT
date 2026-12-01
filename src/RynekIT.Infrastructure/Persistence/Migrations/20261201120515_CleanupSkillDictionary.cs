@@ -47,6 +47,11 @@ FROM dbo.Skills s
 JOIN (VALUES {GenericNames}) v (Name) ON v.Name = s.Name;
 ");
 
+            migrationBuilder.Sql(@"
+UPDATE dbo.Skills SET Category = N'Technology'
+WHERE Name IN (N'go', N'cloud technologies');
+");
+
             migrationBuilder.Sql("EXEC dbo.usp_MergeSkillAliases;");
         }
 
@@ -61,12 +66,16 @@ JOIN (VALUES {GenericNames}) v (Name) ON v.Name = s.Name;
 
             migrationBuilder.Sql(@"
 DELETE FROM dbo.SkillAliases WHERE Alias = N'cloud';
-UPDATE dbo.Skills SET Name = N'cloud' WHERE Name = N'cloud technologies';
+UPDATE dbo.Skills SET Name = N'cloud'
+WHERE Name = N'cloud technologies'
+  AND NOT EXISTS (SELECT 1 FROM dbo.Skills WHERE Name = N'cloud');
 ");
 
             migrationBuilder.Sql(@"
 DELETE FROM dbo.SkillAliases WHERE Alias = N'golang';
-UPDATE dbo.Skills SET Name = N'golang' WHERE Name = N'go';
+UPDATE dbo.Skills SET Name = N'golang'
+WHERE Name = N'go'
+  AND NOT EXISTS (SELECT 1 FROM dbo.Skills WHERE Name = N'golang');
 
 INSERT INTO dbo.SkillAliases (Alias, SkillId)
 SELECT N'go', s.Id
