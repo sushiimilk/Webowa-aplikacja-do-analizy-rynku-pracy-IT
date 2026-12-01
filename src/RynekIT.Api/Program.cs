@@ -32,6 +32,7 @@ app.UseHttpsRedirection();
 
 app.MapHealthEndpoints();
 app.MapOffersEndpoints();
+app.MapAnalyticsEndpoints();
 
 app.MapFallbackToFile("/index.html");
 
