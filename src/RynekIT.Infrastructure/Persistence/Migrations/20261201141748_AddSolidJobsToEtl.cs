@@ -26,7 +26,8 @@ WHERE SalaryCurrency = N'USD' AND SalaryPeriod = N'Year';
             migrationBuilder.Sql(@"
 UPDATE dbo.Offers
 SET SalaryMinNormalized = NULL, SalaryMaxNormalized = NULL
-WHERE SalaryMinNormalized < 1000 OR SalaryMaxNormalized > 200000;
+WHERE SalaryMinNormalized < 1000 OR SalaryMaxNormalized < 1000
+   OR SalaryMinNormalized > 200000 OR SalaryMaxNormalized > 200000;
 ");
         }
 

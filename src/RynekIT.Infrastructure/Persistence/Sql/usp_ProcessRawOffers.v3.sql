@@ -21,6 +21,7 @@ BEGIN
         SalaryMax           decimal(12,2) NULL,
         SalaryCurrency      nchar(3)      NULL,
         SalaryPeriod        nvarchar(10)  NULL,
+        EmploymentType      nvarchar(20)  NULL,
         SalaryMinNormalized decimal(12,2) NULL,
         SalaryMaxNormalized decimal(12,2) NULL,
         PublishedAt         datetime2     NULL,
@@ -62,9 +63,10 @@ BEGIN
       AND r.Source = N'remoteok'
       AND ISJSON(r.RawJson) = 1;
 
-    -- #2b. SOLID.Jobs (bierzemy tylko stawke UoP, z salary albo secondarySalary)
+    -- #2b. SOLID.Jobs (stawka UoP, a gdy jej nie ma B2B; z salary albo secondarySalary)
     INSERT INTO #batch (RawId, Source, SourceOfferId, SourceUrl, Company, Title, Location, WorkMode,
-                        SalaryMin, SalaryMax, SalaryCurrency, SalaryPeriod, PublishedAt, Description, FetchedAt, Tags)
+                        SalaryMin, SalaryMax, SalaryCurrency, SalaryPeriod, EmploymentType,
+                        PublishedAt, Description, FetchedAt, Tags)
     SELECT
         r.Id, r.Source, r.SourceOfferId, r.SourceUrl,
         LEFT(NULLIF(TRIM(j.Company), ''), 200),
@@ -77,6 +79,7 @@ BEGIN
         uop.SalaryTo,
         uop.Currency,
         uop.Period,
+        uop.EmploymentType,
         CONVERT(datetime2, SWITCHOFFSET(TRY_CONVERT(datetimeoffset, j.ValidFrom), '+00:00')),
         j.Description,
         r.FetchedAt,
@@ -96,15 +99,16 @@ BEGIN
         Skills      nvarchar(max) '$.skills' AS JSON
     ) j
     OUTER APPLY (
-        SELECT STRING_AGG(NULLIF(TRIM(l.value), ''), N', ') AS Location
+        SELECT STRING_AGG(NULLIF(TRIM(l.value), ''), N', ') WITHIN GROUP (ORDER BY CAST(l.[key] AS int)) AS Location
         FROM OPENJSON(j.Locations) l
     ) loc
     OUTER APPLY (
         SELECT TOP 1
             NULLIF(s.SalaryFrom, 0) AS SalaryFrom,
             NULLIF(s.SalaryTo, 0)   AS SalaryTo,
-            s.Currency,
-            s.Period
+            UPPER(s.Currency) AS Currency,
+            CASE s.Period WHEN N'Hour' THEN N'Hour' WHEN N'Month' THEN N'Month' WHEN N'Year' THEN N'Year' END AS Period,
+            CASE s.EmploymentType WHEN N'UoP' THEN N'UoP' WHEN N'B2B' THEN N'B2B' END AS EmploymentType
         FROM (VALUES (1, j.Salary), (2, j.Salary2)) v (Prio, Json)
         CROSS APPLY OPENJSON(v.Json)
         WITH (
@@ -114,9 +118,9 @@ BEGIN
             Currency       nchar(3)      '$.currency',
             Period         nvarchar(10)  '$.period'
         ) s
-        WHERE s.EmploymentType = N'UoP'
+        WHERE s.EmploymentType IN (N'UoP', N'B2B')
           AND s.Period IN (N'Hour', N'Month', N'Year')
-        ORDER BY v.Prio
+        ORDER BY CASE WHEN s.EmploymentType = N'UoP' THEN 0 ELSE 1 END, v.Prio
     ) uop
     WHERE r.ProcessedAt IS NULL
       AND r.Source = N'solidjobs'
@@ -135,12 +139,14 @@ BEGIN
     JOIN (VALUES (N'PLN', CAST(1 AS decimal(9,4))), (N'USD', @UsdToPln)) c (Currency, Rate)
         ON c.Currency = b.SalaryCurrency
     JOIN (VALUES (N'Month', 1, 1), (N'Year', 1, 12), (N'Hour', 168, 1)) p (Period, Mul, Div)
-        ON p.Period = b.SalaryPeriod;
+        ON p.Period = b.SalaryPeriod
+    WHERE b.EmploymentType IS NULL OR b.EmploymentType = N'UoP';
 
     -- #4b. kwoty spoza sensownego zakresu (bledy w zrodle) nie ida do statystyk
     UPDATE #batch
     SET SalaryMinNormalized = NULL, SalaryMaxNormalized = NULL
-    WHERE SalaryMinNormalized < 1000 OR SalaryMaxNormalized > 200000;
+    WHERE SalaryMinNormalized < 1000 OR SalaryMaxNormalized < 1000
+       OR SalaryMinNormalized > 200000 OR SalaryMaxNormalized > 200000;
 
     -- #5. usuwanie ofert bez firmy lub bez tytulu
     DECLARE @skipped int;
