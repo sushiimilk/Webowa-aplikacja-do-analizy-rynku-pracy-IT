@@ -30,7 +30,7 @@ export const cvAnalysisMock: CvAnalysis = {
             sourceUrl: 'https://remoteok.com',
             matchPercent: 40,
             matchedSkills: ['node', 'sql'],
-            missingSkills: ['docker', 'kubernetes', 'golang'],
+            missingSkills: ['docker', 'kubernetes', 'go'],
         },
     ],
 };
