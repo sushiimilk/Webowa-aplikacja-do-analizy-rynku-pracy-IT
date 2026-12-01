@@ -6,10 +6,7 @@ namespace RynekIT.Application.Analytics.GetMarketSummary;
 
 public sealed class GetMarketSummaryHandler(IAppDbContext db)
 {
-    // ETL zapisuje dzis tylko wynagrodzenia roczne w USD (Remote OK). Oferty w innej walucie
-    // albo okresie pomijamy, zeby nie liczyc mediany z nieporownywalnych kwot.
-    public const string SalaryCurrency = "USD";
-    public const SalaryPeriod SalaryPeriod = Domain.Offers.SalaryPeriod.Year;
+    public const string SalaryCurrency = "PLN";
 
     public async Task<MarketSummary> HandleAsync(CancellationToken cancellationToken)
     {
@@ -19,9 +16,8 @@ public sealed class GetMarketSummaryHandler(IAppDbContext db)
         var remoteCount = await offers.CountAsync(o => o.WorkMode == WorkMode.Remote, cancellationToken);
 
         var salaries = await offers
-            .Where(o => o.SalaryCurrency == SalaryCurrency && o.SalaryPeriod == SalaryPeriod)
-            .Where(o => o.SalaryMin != null || o.SalaryMax != null)
-            .Select(o => new { o.SalaryMin, o.SalaryMax })
+            .Where(o => o.SalaryMinNormalized != null || o.SalaryMaxNormalized != null)
+            .Select(o => new { SalaryMin = o.SalaryMinNormalized, SalaryMax = o.SalaryMaxNormalized })
             .ToListAsync(cancellationToken);
 
         // srodek widelek; gdy podana jest tylko jedna granica, bierzemy ja

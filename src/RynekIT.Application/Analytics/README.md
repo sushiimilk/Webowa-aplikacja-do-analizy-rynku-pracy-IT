@@ -9,6 +9,6 @@ Przypadki użycia dla strony `/statystyki` we frontendzie.
 
 ## Jak liczymy
 
-- **Udział ofert zdalnych:** oferty z `WorkMode = Remote` podzielone przez wszystkie oferty. Przy pustej bazie `0`. Dopóki jedynym źródłem jest Remote OK, wynik to zawsze 100%, bo ETL zapisuje każdej ofercie `Remote`. Wskaźnik zacznie coś mówić po dodaniu kolejnego źródła.
-- **Mediana wynagrodzeń:** z środka widełek `(min + max) / 2`; gdy oferta podaje tylko jedną granicę, bierzemy ją. Liczymy tylko oferty w `USD` za rok, bo tylko takie zapisuje dziś ETL. Gdy dojdą inne waluty, trzeba przejść na `SalaryMinNormalized`/`SalaryMaxNormalized`.
+- **Udział ofert zdalnych:** oferty z `WorkMode = Remote` podzielone przez wszystkie oferty. Przy pustej bazie `0`.
+- **Mediana wynagrodzeń:** w PLN miesięcznie, z `SalaryMinNormalized`/`SalaryMaxNormalized`, które wypełnia ETL (przeliczenie walut i okresów opisuje `docs/schemat-bazy.md`). Bierzemy środek widełek `(min + max) / 2`; gdy oferta podaje tylko jedną granicę, bierzemy ją. Oferty bez kwot znormalizowanych (brak wynagrodzenia, stawka B2B, kwota spoza zakresu) pomijamy.
 - **Popularność technologii:** liczymy tylko skille z kategorią `Technology`. Kategorie `Role` i `Level` to tagi typu `dev` czy `senior`, a w `Other` trafiają głównie branże i inne tagi niebędące technologiami (np. `digital nomad`, `medical`, `finance`). Technologia, której brakuje w statystykach, musi zostać dopisana do słownika migracją (patrz `docs/schemat-bazy.md`). `top` jest ograniczony do 1–50.
