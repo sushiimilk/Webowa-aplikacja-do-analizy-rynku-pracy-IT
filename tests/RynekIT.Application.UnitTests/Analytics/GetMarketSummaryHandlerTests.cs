@@ -10,10 +10,10 @@ public class GetMarketSummaryHandlerTests
     private static Offer CreateOffer(
         Company company,
         WorkMode? workMode = WorkMode.Remote,
+        decimal? normalizedMin = null,
+        decimal? normalizedMax = null,
         decimal? salaryMin = null,
-        decimal? salaryMax = null,
-        string? currency = "USD",
-        SalaryPeriod? period = SalaryPeriod.Year) => new()
+        decimal? salaryMax = null) => new()
     {
         Company = company,
         Title = "Developer",
@@ -21,10 +21,10 @@ public class GetMarketSummaryHandlerTests
         Source = "test",
         SourceOfferId = Interlocked.Increment(ref _nextId).ToString(),
         SourceUrl = "https://example.com",
-        SalaryMin = salaryMin,
-        SalaryMax = salaryMax,
-        SalaryCurrency = salaryMin is null && salaryMax is null ? null : currency,
-        SalaryPeriod = salaryMin is null && salaryMax is null ? null : period,
+        SalaryMin = salaryMin ?? normalizedMin,
+        SalaryMax = salaryMax ?? normalizedMax,
+        SalaryMinNormalized = normalizedMin,
+        SalaryMaxNormalized = normalizedMax,
     };
 
     private static async Task<MarketSummary> SummarizeAsync(params Func<Company, Offer>[] offers)
@@ -46,7 +46,7 @@ public class GetMarketSummaryHandlerTests
         Assert.Equal(0, result.OfferCount);
         Assert.Equal(0, result.RemoteShare);
         Assert.Null(result.MedianSalary);
-        Assert.Equal("USD", result.SalaryCurrency);
+        Assert.Equal("PLN", result.SalaryCurrency);
     }
 
     [Fact]
@@ -66,46 +66,45 @@ public class GetMarketSummaryHandlerTests
     public async Task MedianSalary_OddCount_ReturnsMiddleOfRangeMidpoints()
     {
         var result = await SummarizeAsync(
-            c => CreateOffer(c, salaryMin: 50_000, salaryMax: 70_000),   // 60 000
-            c => CreateOffer(c, salaryMin: 90_000, salaryMax: 110_000),  // 100 000
-            c => CreateOffer(c, salaryMin: 70_000, salaryMax: 90_000));  // 80 000
+            c => CreateOffer(c, normalizedMin: 8_000, normalizedMax: 10_000),
+            c => CreateOffer(c, normalizedMin: 16_000, normalizedMax: 20_000),
+            c => CreateOffer(c, normalizedMin: 11_000, normalizedMax: 13_000));
 
-        Assert.Equal(80_000, result.MedianSalary);
+        Assert.Equal(12_000, result.MedianSalary);
     }
 
     [Fact]
     public async Task MedianSalary_EvenCount_AveragesTwoMiddleValues()
     {
         var result = await SummarizeAsync(
-            c => CreateOffer(c, salaryMin: 60_000, salaryMax: 60_000),
-            c => CreateOffer(c, salaryMin: 80_000, salaryMax: 80_000),
-            c => CreateOffer(c, salaryMin: 90_000, salaryMax: 90_000),
-            c => CreateOffer(c, salaryMin: 200_000, salaryMax: 200_000));
+            c => CreateOffer(c, normalizedMin: 8_000, normalizedMax: 8_000),
+            c => CreateOffer(c, normalizedMin: 12_000, normalizedMax: 12_000),
+            c => CreateOffer(c, normalizedMin: 14_000, normalizedMax: 14_000),
+            c => CreateOffer(c, normalizedMin: 40_000, normalizedMax: 40_000));
 
-        Assert.Equal(85_000, result.MedianSalary);
+        Assert.Equal(13_000, result.MedianSalary);
     }
 
     [Fact]
     public async Task MedianSalary_SingleBound_UsesThatBound()
     {
         var result = await SummarizeAsync(
-            c => CreateOffer(c, salaryMin: 70_000),
-            c => CreateOffer(c, salaryMax: 90_000),
-            c => CreateOffer(c, salaryMin: 100_000));
+            c => CreateOffer(c, normalizedMin: 9_000),
+            c => CreateOffer(c, normalizedMax: 15_000),
+            c => CreateOffer(c, normalizedMin: 20_000));
 
-        Assert.Equal(90_000, result.MedianSalary);
+        Assert.Equal(15_000, result.MedianSalary);
     }
 
     [Fact]
-    public async Task MedianSalary_IgnoresOffersWithoutSalaryOrInOtherCurrencyOrPeriod()
+    public async Task MedianSalary_IgnoresOffersWithoutNormalizedSalary()
     {
         var result = await SummarizeAsync(
-            c => CreateOffer(c, salaryMin: 100_000, salaryMax: 100_000),
+            c => CreateOffer(c, normalizedMin: 12_000, normalizedMax: 12_000),
             c => CreateOffer(c),
-            c => CreateOffer(c, salaryMin: 15_000, salaryMax: 20_000, currency: "PLN"),
-            c => CreateOffer(c, salaryMin: 5_000, salaryMax: 6_000, period: SalaryPeriod.Month));
+            c => CreateOffer(c, salaryMin: 25_000, salaryMax: 30_000));
 
-        Assert.Equal(4, result.OfferCount);
-        Assert.Equal(100_000, result.MedianSalary);
+        Assert.Equal(3, result.OfferCount);
+        Assert.Equal(12_000, result.MedianSalary);
     }
 }
