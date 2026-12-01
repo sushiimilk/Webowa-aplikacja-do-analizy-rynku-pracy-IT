@@ -96,7 +96,7 @@ erDiagram
 
 - `SalaryMin` i `SalaryMax` przechowują wartości dokładnie tak, jak w ogłoszeniu. `NULL` oznacza brak widełek; nigdy nie zapisujemy `0`.
 - `SalaryCurrency` to kod waluty ISO 4217, np. `PLN`, `USD`.
-- `SalaryMinNormalized` i `SalaryMaxNormalized` są wypełniane przy przenoszeniu danych ze `stg.RawOffers` do `Offers`, po przeliczeniu na jedną walutę i jeden okres. Docelowe jednostki są do ustalenia.
+- `SalaryMinNormalized` i `SalaryMaxNormalized` są wypełniane przy przenoszeniu danych ze `stg.RawOffers` do `Offers`, po przeliczeniu na jedną walutę i jeden okres. Jednostka to PLN miesięcznie: USD przeliczane stałym kursem NBP (w procedurze ETL), stawki roczne dzielone przez 12, godzinowe mnożone przez 168. Kwoty poza zakresem 1000–200 000 zł/mies. traktujemy jako błąd źródła i zostawiamy `NULL`. Z SOLID.Jobs bierzemy stawkę UoP, a gdy jej nie ma, stawkę B2B. Stawka B2B trafia tylko do `SalaryMin`/`SalaryMax` (widać ją na karcie oferty), a `...Normalized` zostaje `NULL`, bo kwoty B2B i UoP nie są porównywalne. Rodzaju umowy nie zapisujemy w `Offers`.
 - Check constraints `CK_Offers_SalaryRange` i `CK_Offers_SalaryNormalizedRange` pilnują, żeby minimum nie było większe od maksimum.
 
 ### Pozostałe
