@@ -10,6 +10,7 @@ Implementuje interfejsy zdefiniowane w `Application/Abstractions`.
 |---|---|
 | `Persistence/` | Wszystko o bazie danych: `AppDbContext`, konfiguracje tabel, migracje |
 | `Identity/` | Konta użytkowników (logowanie e-mail + hasło) |
+| `Documents/` | Odczyt tekstu z plików CV (PDF, DOCX, TXT) |
 
 `DependencyInjection.cs` – rejestruje usługi tej warstwy. Wywoływane w `Api/Program.cs` przez `AddInfrastructure(...)`. Tu też budowany jest connection string do bazy (hasło dokładane z user-secrets).
 
