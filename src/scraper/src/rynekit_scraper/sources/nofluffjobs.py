@@ -1,4 +1,5 @@
 import json
+import logging
 from collections.abc import Iterable
 
 import requests
@@ -6,6 +7,8 @@ import requests
 from rynekit_scraper.models import RawOffer
 from rynekit_scraper.rate_limit import RateLimiter
 from rynekit_scraper.sources.base import OfferSource
+
+logger = logging.getLogger(__name__)
 
 API_URL = "https://nofluffjobs.com/api/search/posting"
 OFFER_URL = "https://nofluffjobs.com/pl/job/"
@@ -44,22 +47,34 @@ class NoFluffJobsSource(OfferSource):
                 API_URL,
                 params={**PARAMS, "pageTo": page_to},
                 json={"rawSearch": RAW_SEARCH},
-                headers={"User-Agent": self._user_agent},
+                headers={
+                    "User-Agent": self._user_agent,
+                    "Content-Type": "application/infiniteSearch+json",
+                    "Accept": "application/json, text/plain, */*"
+                },
                 timeout=30,
             )
             response.raise_for_status()
             page = response.json()
+            logger.info("NoFluffJobs: strona %d z %d", page_to, page["totalPages"])
+            new_on_page = 0
             for item in page["postings"]:
                 reference = item.get("reference")
                 if not reference or not item.get("url") or reference in seen:
                     continue
                 seen.add(reference)
+                new_on_page += 1
                 yield RawOffer(
                     source=self.name,
                     source_offer_id=reference,
                     source_url=OFFER_URL + item["url"],
                     raw_json=json.dumps(item, ensure_ascii=False),
                 )
+            if new_on_page == 0:
+                logger.warning(
+                    "NoFluffJobs: strona %d nie zawiera nowych ofert - przerywam", page_to
+                )
+                break
             page_to += 1
             if page_to > page["totalPages"]:
                 break

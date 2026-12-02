@@ -78,6 +78,7 @@ def test_sends_it_categories_and_our_user_agent(offers: list, calls: list[dict])
     for call in calls:
         assert call["json"]["rawSearch"].startswith("category=backend,")
         assert call["headers"]["User-Agent"] == "test-agent"
+        assert call["headers"]["Content-Type"] == "application/infiniteSearch+json"
 
 
 def test_offer_has_source_and_link(offers: list) -> None:
@@ -104,3 +105,19 @@ def test_stops_on_first_error_without_retry(
     with pytest.raises(requests.HTTPError):
         list(make_source(events).fetch())
     assert len(sent) == 1
+
+def test_stops_when_page_brings_no_new_offers(
+    monkeypatch: pytest.MonkeyPatch, events: list[str]
+) -> None:
+    same_page = {**PAGES[0], "totalPages": 5}
+    sent = []
+
+    def repeating_post(url: str, params: dict, **kwargs) -> FakeResponse:
+        sent.append(params["pageTo"])
+        return FakeResponse(same_page)
+
+    monkeypatch.setattr(nofluffjobs.requests, "post", repeating_post)
+
+    offers = list(make_source(events).fetch())
+    assert sent == [1, 2]
+    assert [offer.source_offer_id for offer in offers] == ["AAAA0001"]
