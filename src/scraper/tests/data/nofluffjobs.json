@@ -1,0 +1,79 @@
+[
+  {
+    "totalCount": 4,
+    "totalPages": 2,
+    "divs": 3,
+    "rawSearch": "category=backend",
+    "postings": [
+      {
+        "id": "java-developer-acme-warszawa",
+        "name": "Acme Sp. z o.o.",
+        "title": "Java Developer",
+        "url": "java-developer-acme-warszawa",
+        "reference": "AAAA0001",
+        "category": "backend",
+        "seniority": ["Mid"],
+        "flavors": ["it"],
+        "fullyRemote": false,
+        "posted": 1796047976576,
+        "location": {"places": [{"city": "Warszawa", "url": "java-developer-acme-warszawa"}, {"city": "Kraków", "url": "java-developer-acme-krakow"}]},
+        "salary": {"from": 18000, "to": 24000, "type": "b2b", "currency": "PLN", "period": "Month", "containsSalary": "VISIBLE"},
+        "logo": {"jobs_listing": "companies/logos/jobs_listing/acme.jpg"},
+        "tiles": {"values": [{"value": "backend", "type": "category"}, {"value": "Java", "type": "requirement"}, {"value": "Spring", "type": "requirement"}]}
+      },
+      {
+        "id": "java-developer-acme-krakow",
+        "name": "Acme Sp. z o.o.",
+        "title": "Java Developer",
+        "url": "java-developer-acme-krakow",
+        "reference": "AAAA0001",
+        "category": "backend",
+        "seniority": ["Mid"],
+        "flavors": ["it"],
+        "fullyRemote": false,
+        "posted": 1796047976576,
+        "location": {"places": [{"city": "Warszawa", "url": "java-developer-acme-warszawa"}, {"city": "Kraków", "url": "java-developer-acme-krakow"}]},
+        "salary": {"from": 18000, "to": 24000, "type": "b2b", "currency": "PLN", "period": "Month", "containsSalary": "VISIBLE"},
+        "logo": {"jobs_listing": "companies/logos/jobs_listing/acme.jpg"},
+        "tiles": {"values": [{"value": "backend", "type": "category"}, {"value": "Java", "type": "requirement"}, {"value": "Spring", "type": "requirement"}]}
+      },
+      {
+        "id": "python-developer-initech-remote",
+        "name": "Initech",
+        "title": "Python Developer",
+        "reference": "BBBB0002",
+        "category": "backend",
+        "seniority": ["Senior"],
+        "flavors": ["it"],
+        "fullyRemote": true,
+        "posted": 1796047976576,
+        "location": {"places": [{"city": "Remote"}]},
+        "salary": {"from": 150, "to": 180, "type": "b2b", "currency": "PLN", "period": "Hour", "containsSalary": "VISIBLE"},
+        "tiles": {"values": [{"value": "Python", "type": "requirement"}]}
+      }
+    ]
+  },
+  {
+    "totalCount": 4,
+    "totalPages": 2,
+    "divs": 3,
+    "rawSearch": "category=backend",
+    "postings": [
+      {
+        "id": "programista-net-globex-lodz",
+        "name": "Globex Łódź",
+        "title": "Programista .NET – zespół płatności",
+        "url": "programista-net-globex-lodz",
+        "reference": "CCCC0003",
+        "category": "backend",
+        "seniority": ["Junior"],
+        "flavors": ["it"],
+        "fullyRemote": false,
+        "posted": 1796047976576,
+        "location": {"places": [{"city": "Łódź", "url": "programista-net-globex-lodz"}]},
+        "salary": {"from": 9000, "to": 12000, "type": "permanent", "currency": "PLN", "period": "Month", "containsSalary": "VISIBLE"},
+        "tiles": {"values": [{"value": "C#", "type": "requirement"}, {"value": ".NET", "type": "requirement"}]}
+      }
+    ]
+  }
+]
