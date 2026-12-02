@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { StatusMessage } from '@/components/ui/StatusMessage';
+import { ApiError } from '@/lib/api-client';
 import { analyzeCv } from '../api/analyze-cv';
 import type { CvAnalysis } from '../types';
 import { CvAnalysisResult } from './CvAnalysisResult';
@@ -11,7 +12,7 @@ import './cv.css';
 type AnalysisState =
     | { status: 'idle' }
     | { status: 'loading' }
-    | { status: 'error' }
+    | { status: 'error'; message: string | null }
     | { status: 'success'; data: CvAnalysis };
 
 export function CvPage() {
@@ -22,8 +23,8 @@ export function CvPage() {
         try {
             const data = await analyzeCv(file);
             setState({ status: 'success', data });
-        } catch {
-            setState({ status: 'error' });
+        } catch (error) {
+            setState({ status: 'error', message: error instanceof ApiError ? error.detail : null });
         }
     }
 
@@ -38,7 +39,9 @@ export function CvPage() {
 
             {state.status === 'loading' && <StatusMessage>Analizuję CV...</StatusMessage>}
             {state.status === 'error' && (
-                <StatusMessage variant="error">Nie udało się przeanalizować CV. Spróbuj ponownie.</StatusMessage>
+                <StatusMessage variant="error">
+                    {state.message ?? 'Nie udało się przeanalizować CV. Spróbuj ponownie.'}
+                </StatusMessage>
             )}
             {state.status === 'success' && <CvAnalysisResult analysis={state.data} />}
         </section>

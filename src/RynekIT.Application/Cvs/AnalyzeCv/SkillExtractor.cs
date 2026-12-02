@@ -1,0 +1,54 @@
+using System.Text.RegularExpressions;
+
+namespace RynekIT.Application.Cvs.AnalyzeCv;
+
+public static partial class SkillExtractor
+{
+    private static readonly Dictionary<string, string> CaseSensitiveNames = new()
+    {
+        ["go"] = "Go",
+        ["c"] = "C",
+    };
+
+    public static IReadOnlySet<string> Extract(string text, IReadOnlyDictionary<string, string> dictionary)
+    {
+        var found = new HashSet<string>();
+        if (dictionary.Count == 0)
+        {
+            return found;
+        }
+
+        var maxWords = dictionary.Keys.Max(key => key.Split(' ').Length);
+        var tokens = Tokens()
+            .Matches(text)
+            .Select(match => match.Value.Trim('-').TrimEnd('.'))
+            .Where(token => token.Length > 0)
+            .ToList();
+
+        for (var start = 0; start < tokens.Count; start++)
+        {
+            for (var words = 1; words <= maxWords && start + words <= tokens.Count; words++)
+            {
+                var original = string.Join(' ', tokens.GetRange(start, words));
+                var phrase = original.ToLowerInvariant();
+
+                if (!dictionary.TryGetValue(phrase, out var skill))
+                {
+                    continue;
+                }
+
+                if (CaseSensitiveNames.TryGetValue(phrase, out var spelling) && original != spelling)
+                {
+                    continue;
+                }
+
+                found.Add(skill);
+            }
+        }
+
+        return found;
+    }
+
+    [GeneratedRegex(@"[\p{L}\p{N}#+.\-]+")]
+    private static partial Regex Tokens();
+}

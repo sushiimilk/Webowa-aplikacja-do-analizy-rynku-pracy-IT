@@ -24,7 +24,7 @@ Offers/
 | `Common/` | Drobne klasy wspólne dla wielu przypadków użycia (np. stronicowanie) |
 | `Offers/` | Wyszukiwanie i szczegóły ofert |
 | `Analytics/` | Statystyki rynku: wskaźniki i popularność technologii |
-| `Cv/` | Analiza CV i dopasowanie do oferty (do zrobienia) |
+| `Cvs/` | Analiza CV: rozpoznanie technologii i dopasowanie do ofert |
 | `Favorites/` | Ulubione oferty (do zrobienia) |
 
 ## Jak dodać nowy przypadek użycia (krok po kroku)

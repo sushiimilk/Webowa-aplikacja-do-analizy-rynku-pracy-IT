@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RynekIT.Application.Abstractions;
+using RynekIT.Infrastructure.Documents;
 using RynekIT.Infrastructure.Persistence;
 
 namespace RynekIT.Infrastructure;
@@ -28,6 +29,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        services.AddSingleton<ICvTextReader, CvTextReader>();
 
         return services;
     }
