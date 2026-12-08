@@ -14,7 +14,8 @@ Procedury składowane i inne długie skrypty, które migracje tworzą w bazie. P
 |---|---|---|
 | `usp_ProcessRawOffers.v1.sql` | ETL `stg.RawOffers` → `Offers`/`Skills` (tagi bez aliasów) | `AddProcessRawOffersProcedure` (Down dla `AddSkillCategoryAndAliases`) |
 | `usp_ProcessRawOffers.v2.sql` | ETL z zamianą aliasów na skill docelowy i scalaniem duplikatów | `AddSkillCategoryAndAliases` |
-| `usp_ProcessRawOffers.v3.sql` | ETL dla Remote OK i SOLID.Jobs: tryb pracy z SOLID, stawka UoP (a gdy jej nie ma, B2B), wynagrodzenie UoP przeliczone na PLN miesięcznie (`...Normalized`), kwoty poza 1000–200 000 zł/mies. pomijane w normalizacji | `AddSolidJobsToEtl` |
+| `usp_ProcessRawOffers.v3.sql` | ETL dla Remote OK i SOLID.Jobs: tryb pracy z SOLID, stawka UoP (a gdy jej nie ma, B2B), wynagrodzenie UoP przeliczone na PLN miesięcznie (`...Normalized`), kwoty poza 1000–200 000 zł/mies. pomijane w normalizacji | `AddSolidJobsToEtl` (Down dla `AddNoFluffJobsToEtl`) |
+| `usp_ProcessRawOffers.v4.sql` | Jak v3, plus No Fluff Jobs (stawka `permanent` = UoP, technologie z `tiles`), kurs EUR i kursy NBP z 01.12.2026, oznaczanie pominiętych wierszy stagingu jako przetworzonych, usuwanie ofert NFJ spoza ostatniego pobrania (warunek 4 zgody NFJ) | `AddNoFluffJobsToEtl` |
 | `usp_MergeSkillAliases.sql` | Przepina oferty i CV z duplikatów (skill o nazwie będącej aliasem) na skill docelowy i usuwa duplikaty | `AddSkillCategoryAndAliases` (Down dla `FixMergeSkillAliasesChains`) |
 | `usp_MergeSkillAliases.v2.sql` | Jak wyżej, ale łańcuchy aliasów (alias → skill, który sam jest duplikatem) rozwiązuje do skilla końcowego, a przy cyklu aliasów kończy się błędem zamiast usuwać powiązania | `FixMergeSkillAliasesChains` |
 
