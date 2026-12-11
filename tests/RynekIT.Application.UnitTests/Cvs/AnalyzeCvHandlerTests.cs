@@ -90,6 +90,7 @@ public class AnalyzeCvHandlerTests
         Assert.Equal(["docker", "node"], second.MissingSkills);
         Assert.Equal("Data Engineer", second.Title);
         Assert.Equal("DataForge", second.Company);
+        Assert.Equal("test", second.Source);
         Assert.Equal("https://example.com/2", second.SourceUrl);
     }
 

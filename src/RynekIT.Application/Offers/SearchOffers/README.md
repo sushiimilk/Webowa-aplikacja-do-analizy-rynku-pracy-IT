@@ -22,4 +22,6 @@ PagedResult<OfferListItem>  →  JSON do przeglądarki
 
 Dlaczego osobny `OfferListItem`, a nie po prostu `Offer`? Bo encja ma pola, których frontend nie potrzebuje (np. pełny opis, dane techniczne). Zwracamy tylko to, co trzeba.
 
+`Source` (np. `remoteok`, `solidjobs`, `nofluffjobs`) i `SourceUrl` są zawsze w odpowiedzi, bo warunki źródeł wymagają przy każdej wyświetlanej ofercie nazwy źródła i linku do oryginału (`scraper/src/rynekit_scraper/sources/README.md`, „Warunki źródeł”).
+
 Testy: `tests/RynekIT.Application.UnitTests/Offers/SearchOffersHandlerTests.cs`.

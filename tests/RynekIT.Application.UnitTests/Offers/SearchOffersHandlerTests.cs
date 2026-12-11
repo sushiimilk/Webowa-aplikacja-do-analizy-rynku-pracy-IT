@@ -75,6 +75,20 @@ public class SearchOffersHandlerTests
     }
 
     [Fact]
+    public async Task Items_ContainSourceAndSourceUrl()
+    {
+        await using var db = await CreateDbWithOffersAsync();
+
+        var result = await new SearchOffersHandler(db).HandleAsync(new SearchOffersQuery(), CancellationToken.None);
+
+        Assert.All(result.Items, o =>
+        {
+            Assert.Equal("test", o.Source);
+            Assert.Equal("https://example.com", o.SourceUrl);
+        });
+    }
+
+    [Fact]
     public async Task PageSize_IsLimitedToMaximum()
     {
         await using var db = await CreateDbWithOffersAsync();
