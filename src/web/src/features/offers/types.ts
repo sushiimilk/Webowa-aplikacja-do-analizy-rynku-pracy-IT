@@ -9,6 +9,7 @@ export type OfferListItem = {
     salaryMin: number | null;
     salaryMax: number | null;
     salaryCurrency: string | null;
+    source: string;
     sourceUrl: string;
     publishedAt: string | null;
 };

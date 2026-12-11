@@ -2,6 +2,7 @@ export type CvOfferMatch = {
     offerId: number;
     title: string;
     company: string;
+    source: string;
     sourceUrl: string;
     matchPercent: number;     // 0-100
     matchedSkills: string[];  // umiejetnosci z CV, ktorych oferta wymaga

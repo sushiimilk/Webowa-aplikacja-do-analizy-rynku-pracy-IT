@@ -11,3 +11,14 @@
     border-color: #d64545;
     color: #d64545;
 }
+
+.source-link {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    text-decoration: none;
+}
+
+.source-link:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+}
