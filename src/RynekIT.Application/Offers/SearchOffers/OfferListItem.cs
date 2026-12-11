@@ -11,5 +11,6 @@ public sealed record OfferListItem(
     decimal? SalaryMin,
     decimal? SalaryMax,
     string? SalaryCurrency,
+    string Source,
     string SourceUrl,
     DateTime? PublishedAt);
