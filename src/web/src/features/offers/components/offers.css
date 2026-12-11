@@ -32,6 +32,10 @@
     font-weight: 600;
 }
 
+.offer-card__source {
+    margin: 0.5rem 0 0;
+}
+
 .offer-filters {
     display: flex;
     flex-wrap: wrap;

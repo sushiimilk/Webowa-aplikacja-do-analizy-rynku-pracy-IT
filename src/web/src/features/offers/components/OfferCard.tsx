@@ -1,4 +1,6 @@
+import { SourceLink } from '@/components/ui/SourceLink';
 import { formatNumber } from '@/lib/format';
+import { offerSourceLabel } from '@/lib/offer-sources';
 import type { OfferListItem } from '../types';
 import { workModeLabels } from '../utils/work-mode';
 
@@ -27,6 +29,9 @@ export function OfferCard({ offer }: OfferCardProps) {
             </a>
             <p className="offer-card__details">{details}</p>
             <p className="offer-card__salary">{formatSalary(offer)}</p>
+            <p className="offer-card__source">
+                <SourceLink label={offerSourceLabel(offer.source)} url={offer.sourceUrl} />
+            </p>
         </article>
     );
 }

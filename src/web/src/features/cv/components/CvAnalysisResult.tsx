@@ -1,4 +1,6 @@
+import { SourceLink } from '@/components/ui/SourceLink';
 import { StatusMessage } from '@/components/ui/StatusMessage';
+import { offerSourceLabel } from '@/lib/offer-sources';
 import type { CvAnalysis, CvOfferMatch } from '../types';
 import { SkillTag } from './SkillTag';
 
@@ -11,7 +13,9 @@ function MatchCard({ match }: { match: CvOfferMatch }) {
                 </a>
                 <span className="cv-match__percent">{match.matchPercent}%</span>
             </div>
-            <p className="cv-match__company">{match.company}</p>
+            <p className="cv-match__company">
+                {match.company} · <SourceLink label={offerSourceLabel(match.source)} url={match.sourceUrl} />
+            </p>
 
             <div className="cv-match__track">
                 <span className="cv-match__bar" style={{ width: `${match.matchPercent}%` }} />
