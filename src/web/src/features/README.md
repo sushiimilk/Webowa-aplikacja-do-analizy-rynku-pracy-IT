@@ -14,8 +14,8 @@ Opcjonalnie: `hooks/` (własne hooki), `utils/` (funkcje pomocnicze).
 | Folder | Funkcja |
 |---|---|
 | `offers/` | Lista i wyszukiwarka ofert (backend: `GET /api/offers`) |
-| `analytics/` | Wskaźniki rynku i popularność technologii (**na mockach**) |
-| `cv/` | Wgranie CV i dopasowanie do ofert (**na mockach**) |
+| `analytics/` | Wskaźniki rynku i popularność technologii (backend: `GET /api/analytics/summary`, `GET /api/analytics/skills`) |
+| `cv/` | Wgranie CV i dopasowanie do ofert (backend: `POST /api/cv/analyze`) |
 | `system-status/` | Wskaźnik, czy backend działa |
 
 Planowane: `auth/` (logowanie), `favorites/` (ulubione).
