@@ -4,8 +4,9 @@
 |---|---|
 | `RynekIT.Application.UnitTests` | Logikę przypadków użycia (handlery), na bazie w pamięci – bez SQL Servera |
 | `RynekIT.ArchitectureTests` | Czy kod trzyma się zasad Clean Architecture (kto od kogo może zależeć) |
+| `RynekIT.Api.IntegrationTests` | Całe API przez HTTP (`WebApplicationFactory`): routing, logowanie, ciasteczka, kody odpowiedzi. Baza w pamięci zamiast SQL Servera (`ApiFactory.cs`) |
 
-Planowane: `RynekIT.Api.IntegrationTests` – testy całego API na prawdziwym SQL Serverze w kontenerze (Testcontainers).
+Testy integracyjne nie sprawdzają procedur SQL (ETL) – baza w pamięci ich nie wykona. Docelowo do tego: SQL Server w kontenerze (Testcontainers).
 
 ## Uruchamianie
 
