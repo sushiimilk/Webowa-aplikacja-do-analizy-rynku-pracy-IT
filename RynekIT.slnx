@@ -12,6 +12,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/RynekIT.Application.UnitTests/RynekIT.Application.UnitTests.csproj" />
     <Project Path="tests/RynekIT.ArchitectureTests/RynekIT.ArchitectureTests.csproj" />
+    <Project Path="tests/RynekIT.Api.IntegrationTests/RynekIT.Api.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="Directory.Build.props" />
