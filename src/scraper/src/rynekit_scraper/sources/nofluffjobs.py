@@ -39,6 +39,7 @@ class NoFluffJobsSource(OfferSource):
         self._limiter = limiter
 
     def fetch(self) -> Iterable[RawOffer]:
+        self.complete = False
         seen = set()
         page_to = 1
         while True:
@@ -77,4 +78,5 @@ class NoFluffJobsSource(OfferSource):
                 break
             page_to += 1
             if page_to > page["totalPages"]:
+                self.complete = True
                 break

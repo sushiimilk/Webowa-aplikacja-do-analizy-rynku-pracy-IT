@@ -17,6 +17,14 @@ WHEN NOT MATCHED THEN
 OUTPUT $action;
 """
 
+START_RUN_SQL = "INSERT INTO stg.ScrapeRuns (Source) OUTPUT inserted.Id VALUES (?);"
+
+FINISH_RUN_SQL = """
+UPDATE stg.ScrapeRuns
+SET FinishedAt = SYSUTCDATETIME(), OfferCount = ?, Completed = ?
+WHERE Id = ?;
+"""
+
 
 def connect() -> pyodbc.Connection:
     connection_string = (
@@ -50,3 +58,21 @@ class RawOfferWriter:
             self.inserted += 1
         else:
             self.updated += 1
+
+
+class ScrapeRunLog:
+    """Zapisuje przebiegi scrapera w stg.ScrapeRuns.
+
+    ETL usuwa oferty NFJ tylko na podstawie pelnych przebiegow.
+    """
+
+    def __init__(self, connection: pyodbc.Connection) -> None:
+        self.connection = connection
+
+    def start(self, source: str) -> int:
+        cursor = self.connection.cursor()
+        cursor.execute(START_RUN_SQL, source)
+        return int(cursor.fetchone()[0])
+
+    def finish(self, run_id: int, offer_count: int, completed: bool) -> None:
+        self.connection.cursor().execute(FINISH_RUN_SQL, offer_count, int(completed), run_id)
