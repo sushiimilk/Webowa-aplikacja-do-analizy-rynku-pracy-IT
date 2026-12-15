@@ -67,7 +67,7 @@ BEGIN
     ) j
     WHERE r.ProcessedAt IS NULL
       AND r.Source = N'remoteok'
-      AND ISJSON(r.RawJson) = 1;
+      AND ISJSON(r.RawJson, OBJECT) = 1;
 
     -- #2b. SOLID.Jobs (stawka UoP, a gdy jej nie ma B2B; z salary albo secondarySalary)
     INSERT INTO #batch (RawId, Source, SourceOfferId, SourceUrl, Company, Title, Location, WorkMode,
@@ -130,7 +130,7 @@ BEGIN
     ) uop
     WHERE r.ProcessedAt IS NULL
       AND r.Source = N'solidjobs'
-      AND ISJSON(r.RawJson) = 1;
+      AND ISJSON(r.RawJson, OBJECT) = 1;
 
     -- #2c. No Fluff Jobs (jedna stawka na oferte: permanent = UoP, b2b, zlecenie, intern;
     --      lista nie ma opisu oferty; technologie w tiles z type = requirement;
@@ -226,7 +226,7 @@ BEGIN
     ) tg
     WHERE r.ProcessedAt IS NULL
       AND r.Source = N'nofluffjobs'
-      AND ISJSON(r.RawJson) = 1;
+      AND ISJSON(r.RawJson, OBJECT) = 1;
 
     -- #3. odwrocone widelki
     UPDATE #batch
@@ -264,7 +264,7 @@ BEGIN
     FROM stg.RawOffers r
     WHERE r.ProcessedAt IS NULL
       AND r.Source IN (N'remoteok', N'solidjobs', N'nofluffjobs')
-      AND ISJSON(r.RawJson) = 0;
+      AND ISJSON(r.RawJson, OBJECT) = 0;
 
     DECLARE @skipped int = (SELECT COUNT(*) FROM @skippedIds);
     DECLARE @expired int = 0;
