@@ -9,9 +9,24 @@ BEGIN
     DECLARE @UsdToPln decimal(9,4) = 4.0779;
     DECLARE @EurToPln decimal(9,4) = 4.4522;
 
-    -- oferty No Fluff Jobs z pobrania starszego niz ostatnie sa usuwane (warunek 4 zgody NFJ);
-    -- jedno pobranie = ciag zapisow bez przerwy dluzszej niz tyle minut
-    DECLARE @NfjRunGapMinutes int = 10;
+    -- oferty No Fluff Jobs, ktorych nie bylo w tylu ostatnich PELNYCH pobraniach, sa usuwane
+    -- (warunek 4 zgody NFJ). Pelne pobranie scraper zapisuje w stg.ScrapeRuns (Completed = 1)
+    -- dopiero po ostatniej stronie. 2 zamiast 1, bo listing przesuwa sie w trakcie scrapowania
+    -- i pojedyncze oferty potrafia wypasc z jednego przebiegu.
+    DECLARE @NfjKeepRuns int = 2;
+
+    -- granica: start @NfjKeepRuns-tego od konca pelnego pobrania NFJ.
+    -- Starszy FetchedAt = oferty nie bylo w zadnym z nich. Za malo pelnych pobran = nic nie usuwamy.
+    DECLARE @nfjCutoff datetime2 = NULL;
+
+    IF (SELECT COUNT(*) FROM stg.ScrapeRuns WHERE Source = N'nofluffjobs' AND Completed = 1) >= @NfjKeepRuns
+        SELECT @nfjCutoff = MIN(r.StartedAt)
+        FROM (
+            SELECT TOP (@NfjKeepRuns) StartedAt
+            FROM stg.ScrapeRuns
+            WHERE Source = N'nofluffjobs' AND Completed = 1
+            ORDER BY StartedAt DESC
+        ) r;
 
     -- #1. tabela tymczasowa
     CREATE TABLE #batch (
@@ -228,6 +243,12 @@ BEGIN
       AND r.Source = N'nofluffjobs'
       AND ISJSON(r.RawJson, OBJECT) = 1;
 
+    -- #2d. NFJ sprzed granicy (@nfjCutoff) nie wchodza do Offers: w #12b i tak zostana usuniete
+    --      razem z wierszem stagingu, a tu dodalyby firmy i skille bez ofert
+    DELETE FROM #batch
+    WHERE Source = N'nofluffjobs'
+      AND FetchedAt < @nfjCutoff;
+
     -- #3. odwrocone widelki
     UPDATE #batch
     SET SalaryMin = SalaryMax, SalaryMax = SalaryMin
@@ -258,7 +279,7 @@ BEGIN
     WHERE Company IS NULL OR Title IS NULL;
 
     -- #5b. wiersze obslugiwanych zrodel z niepoprawnym JSON-em tez sa pomijane
-    --      (wiersze nieznanych zrodel zostaja nieprzetworzone - czekaja na nowa wersje ETL)
+    -- (wiersze nieznanych zrodel zostaja nieprzetworzone - czekaja na nowa wersje ETL)
     INSERT INTO @skippedIds (RawId)
     SELECT r.Id
     FROM stg.RawOffers r
@@ -360,24 +381,20 @@ BEGIN
         FROM stg.RawOffers r
         WHERE r.Id IN (SELECT RawId FROM @map UNION SELECT RawId FROM @skippedIds);
 
-        -- #12b. No Fluff Jobs: zostaja tylko oferty z ostatniego pobrania (warunek 4 zgody NFJ).
-        --       Poczatek ostatniego pobrania = najpozniejszy FetchedAt, przed ktorym jest przerwa
-        --       dluzsza niz @NfjRunGapMinutes. FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
-        DECLARE @nfjRunStart datetime2;
+        -- #12b. No Fluff Jobs: usuwamy oferty, ktorych nie bylo w @NfjKeepRuns ostatnich pelnych
+        --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
+        --       Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
+        IF @nfjCutoff IS NOT NULL
+        BEGIN
+            DELETE FROM dbo.Offers
+            WHERE Source = N'nofluffjobs'
+              AND FetchedAt < @nfjCutoff;
+            SET @expired = @@ROWCOUNT;
 
-        WITH t AS (
-            SELECT FetchedAt, LAG(FetchedAt) OVER (ORDER BY FetchedAt) AS PrevFetchedAt
-            FROM (SELECT DISTINCT FetchedAt FROM dbo.Offers WHERE Source = N'nofluffjobs') d
-        )
-        SELECT @nfjRunStart = MAX(FetchedAt)
-        FROM t
-        WHERE PrevFetchedAt IS NULL
-           OR DATEDIFF(SECOND, PrevFetchedAt, FetchedAt) > @NfjRunGapMinutes * 60;
-
-        DELETE FROM dbo.Offers
-        WHERE Source = N'nofluffjobs'
-          AND FetchedAt < @nfjRunStart;
-        SET @expired = @@ROWCOUNT;
+            DELETE FROM stg.RawOffers
+            WHERE Source = N'nofluffjobs'
+              AND FetchedAt < @nfjCutoff;
+        END;
 
         COMMIT TRANSACTION;
     END TRY
