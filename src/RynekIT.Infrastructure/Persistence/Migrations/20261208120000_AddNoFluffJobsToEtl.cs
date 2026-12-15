@@ -41,7 +41,7 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
 
             // v3 nie obsluguje No Fluff Jobs
             migrationBuilder.Sql("DELETE FROM dbo.Offers WHERE Source = N'nofluffjobs';");
-            migrationBuilder.Sql("DROP TABLE stg.ScrapeRuns;");
+            migrationBuilder.Sql("DROP TABLE IF EXISTS stg.ScrapeRuns;");
             migrationBuilder.Sql("UPDATE stg.RawOffers SET ProcessedAt = NULL;");
         }
     }
