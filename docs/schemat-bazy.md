@@ -82,6 +82,14 @@ erDiagram
         datetime2 FetchedAt
         datetime2 ProcessedAt "NULL = nieprzetworzona"
     }
+    ScrapeRuns["stg.ScrapeRuns"] {
+        int Id PK
+        nvarchar Source
+        datetime2 StartedAt
+        datetime2 FinishedAt "NULL"
+        int OfferCount "NULL"
+        bit Completed "1 = pelne pobranie"
+    }
 ```
 
 ## Zasady modelu
@@ -91,7 +99,7 @@ erDiagram
 - `Source` to identyfikator źródła: `remoteok` (Remote OK), `solidjobs` (SOLID.Jobs) albo `nofluffjobs` (No Fluff Jobs).
 - `SourceOfferId` to identyfikator oferty w serwisie źródłowym (w No Fluff Jobs pole `reference`). Unikalny jest dopiero w parze z `Source`, bo różne serwisy mogą używać tych samych identyfikatorów.
 - `SourceUrl` to link do oryginalnego ogłoszenia. Jest wymagany, bo warunki Remote OK i No Fluff Jobs wymagają linku do oryginału.
-- Oferty Remote OK i SOLID.Jobs zostają w bazie także po zniknięciu ze źródła (archiwum do statystyk). Oferty No Fluff Jobs ETL usuwa z `Offers`, gdy nie było ich w ostatnim pobraniu, bo zgoda NFJ pozwala pokazywać tylko bieżące oferty (warunki: `src/scraper/src/rynekit_scraper/sources/README.md`). Ostatnie pobranie to ciąg zapisów NFJ bez przerwy dłuższej niż 10 minut w `FetchedAt`. Usunięcie oferty usuwa kaskadowo jej `OfferSkills` i `FavoriteOffers`.
+- Oferty Remote OK i SOLID.Jobs zostają w bazie także po zniknięciu ze źródła (archiwum do statystyk). Oferty No Fluff Jobs ETL usuwa z `Offers`, gdy znikną ze źródła, bo zgoda NFJ pozwala pokazywać tylko bieżące oferty (warunki: `src/scraper/src/rynekit_scraper/sources/README.md`). Oferta znika, gdy nie było jej w dwóch ostatnich pełnych pobraniach NFJ zapisanych w `stg.ScrapeRuns` (jedno pobranie to za mało, bo listing przesuwa się w trakcie scrapowania i pojedyncze oferty potrafią z niego wypaść). Dopóki w logu nie ma dwóch pełnych pobrań, ETL niczego nie usuwa. Razem z ofertą znika jej wiersz w `stg.RawOffers`, żeby surowy JSON z NFJ nie zostawał w stagingu. Usunięcie oferty usuwa kaskadowo jej `OfferSkills` i `FavoriteOffers`.
 
 ### Wynagrodzenie
 
@@ -153,3 +161,7 @@ WHEN NOT MATCHED THEN
 ```
 
 Kolumna `ProcessedAt` z wartością `NULL` oznacza ofertę, której ETL jeszcze nie obsłużył. Od v4 ETL ustawia `ProcessedAt` także dla wierszy, które pominął (brak firmy lub tytułu, niepoprawny JSON), żeby nie wczytywać ich przy każdym uruchomieniu. Wiersze źródła, którego procedura jeszcze nie obsługuje, zostają z `NULL` i czekają na nową wersję ETL. Długości kolumn (`Source` 50, `SourceOfferId` 100, `SourceUrl` 500) trzeba zweryfikować na danych z pierwszego zaimplementowanego źródła.
+
+### `stg.ScrapeRuns`
+
+Log przebiegów scrapera, po jednym wierszu na źródło w każdym uruchomieniu. Scraper wstawia wiersz przed pobieraniem (`StartedAt`), a na końcu ustawia `FinishedAt`, `OfferCount` i `Completed`. `Completed = 1` oznacza, że źródło zostało przejrzane do końca. Dla No Fluff Jobs to przejście przez wszystkie strony (`totalPages`). Błąd HTTP albo zadziałanie bezpiecznika stronicowania zostawia `Completed = 0`, więc ETL nie usunie na podstawie takiego przebiegu żadnych ofert. Tabela nie jest w modelu EF: tworzy ją migracja `AddNoFluffJobsToEtl` skryptem SQL, pisze do niej tylko scraper, a czyta tylko ETL.
