@@ -13,13 +13,11 @@ Opcjonalnie: `hooks/` (własne hooki), `utils/` (funkcje pomocnicze).
 
 | Folder | Funkcja |
 |---|---|
-| `offers/` | Lista i wyszukiwarka ofert (backend: `GET /api/offers`) |
+| `offers/` | Lista i wyszukiwarka ofert oraz ulubione (backend: `GET /api/offers`, `/api/favorites`) |
 | `analytics/` | Wskaźniki rynku i popularność technologii (backend: `GET /api/analytics/summary`, `GET /api/analytics/skills`) |
 | `cv/` | Wgranie CV i dopasowanie do ofert (backend: `POST /api/cv/analyze`) |
 | `auth/` | Logowanie, rejestracja, menu użytkownika, `useAuth()` (backend: `/api/auth/...`) |
 | `system-status/` | Wskaźnik, czy backend działa |
-
-Planowane: `favorites/` (ulubione).
 
 ## Kolejność pracy nad funkcją
 
@@ -33,5 +31,5 @@ Gdy backend nie ma jeszcze endpointu, funkcja w `api/` zwraca dane z `api/mock-d
 
 ## Zasady
 
-- Funkcja **nie importuje** z innej funkcji (`offers` nie sięga do `cv`). Jeśli coś jest wspólne → `components/` albo `lib/`.
+- Funkcja **nie importuje** z innej funkcji (`offers` nie sięga do `cv`). Jeśli coś jest wspólne → `components/` albo `lib/`. Wyjątek: `useAuth()` z `auth/hooks/use-auth.ts` – stan logowania jest potrzebny w wielu funkcjach.
 - Typy w `types.ts` muszą odpowiadać temu, co zwraca backend (rekordy w `RynekIT.Application`).

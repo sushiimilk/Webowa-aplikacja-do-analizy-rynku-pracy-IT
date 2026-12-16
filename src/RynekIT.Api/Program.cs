@@ -38,6 +38,7 @@ app.MapAuthEndpoints();
 app.MapOffersEndpoints();
 app.MapAnalyticsEndpoints();
 app.MapCvEndpoints();
+app.MapFavoritesEndpoints();
 
 app.MapFallbackToFile("/index.html");
 

@@ -51,3 +51,21 @@ Accept: application/json
 POST {{HttpsHost}}/api/auth/logout
 
 ###
+
+GET {{HttpsHost}}/api/favorites
+Accept: application/json
+
+###
+
+GET {{HttpsHost}}/api/favorites/ids
+Accept: application/json
+
+###
+
+PUT {{HttpsHost}}/api/favorites/1
+
+###
+
+DELETE {{HttpsHost}}/api/favorites/1
+
+###

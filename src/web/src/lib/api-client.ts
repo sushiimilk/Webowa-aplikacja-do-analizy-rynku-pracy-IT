@@ -69,6 +69,14 @@ export function apiGet<T>(path: string, params?: Record<string, string | number 
     return send<T>(path, `/api/${path}${queryString ? `?${queryString}` : ''}`);
 }
 
+export function apiPut<T>(path: string): Promise<T> {
+    return send<T>(path, `/api/${path}`, { method: 'PUT' });
+}
+
+export function apiDelete<T>(path: string): Promise<T> {
+    return send<T>(path, `/api/${path}`, { method: 'DELETE' });
+}
+
 export function apiPost<T>(path: string, body?: FormData | object): Promise<T> {
     if (body === undefined || body instanceof FormData) {
         return send<T>(path, `/api/${path}`, { method: 'POST', body });

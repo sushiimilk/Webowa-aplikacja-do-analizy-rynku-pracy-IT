@@ -26,6 +26,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         });
     }
 
+    public async Task SeedAsync(Action<AppDbContext> seed)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        seed(db);
+        await db.SaveChangesAsync();
+    }
+
     public HttpClient CreateHttpsClient() =>
         CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
 }
