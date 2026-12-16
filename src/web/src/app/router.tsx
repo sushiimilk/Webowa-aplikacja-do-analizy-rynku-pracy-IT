@@ -1,5 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { AnalyticsPage } from '@/features/analytics/components/AnalyticsPage';
+import { LoginPage } from '@/features/auth/components/LoginPage';
+import { RegisterPage } from '@/features/auth/components/RegisterPage';
 import { CvPage } from '@/features/cv/components/CvPage';
 import { OffersPage } from '@/features/offers/components/OffersPage';
 import { Layout } from './Layout';
@@ -12,6 +14,8 @@ export const router = createBrowserRouter([
             { path: '/', element: <OffersPage /> },
             { path: '/statystyki', element: <AnalyticsPage /> },
             { path: '/cv', element: <CvPage /> },
+            { path: '/logowanie', element: <LoginPage /> },
+            { path: '/rejestracja', element: <RegisterPage /> },
             { path: '*', element: <NotFoundPage /> },
         ],
     },

@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { UserMenu } from '@/features/auth/components/UserMenu';
 import { BackendStatus } from '@/features/system-status/components/BackendStatus';
 
 const links = [
@@ -19,6 +20,7 @@ export function Layout() {
                         </NavLink>
                     ))}
                 </nav>
+                <UserMenu />
             </header>
 
             <main className="container">
