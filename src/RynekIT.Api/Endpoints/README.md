@@ -8,6 +8,7 @@ Każdy plik grupuje endpointy jednego tematu i jest *metodą rozszerzającą*, k
 | `OffersEndpoints.cs` | `GET /api/offers` – wyszukiwarka ofert |
 | `AnalyticsEndpoints.cs` | `GET /api/analytics/summary` – wskaźniki rynku, `GET /api/analytics/skills` – popularność technologii |
 | `AuthEndpoints.cs` | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` – konta użytkowników (szczegóły niżej) |
+| `FavoritesEndpoints.cs` | `GET /api/favorites`, `GET /api/favorites/ids`, `PUT /api/favorites/{offerId}`, `DELETE /api/favorites/{offerId}` – ulubione oferty, tylko dla zalogowanych (`401` bez logowania; szczegóły: `Application/Favorites/README.md`) |
 | `CvEndpoints.cs` | `POST /api/cv/analyze` – analiza CV (plik w `multipart/form-data`, pole `file`) |
 
 ## Logowanie (`AuthEndpoints.cs`)
@@ -39,7 +40,8 @@ i prywatna metoda, która tylko woła handler z Application i zwraca `TypedResul
 
 ## Jak dodać nową grupę
 
-1. Utwórz `FavoritesEndpoints.cs` – statyczna klasa z metodą `MapFavoritesEndpoints`.
-2. W `Program.cs` dopisz `app.MapFavoritesEndpoints();`.
+1. Utwórz np. `CompaniesEndpoints.cs` – statyczna klasa z metodą `MapCompaniesEndpoints` (wzór: `FavoritesEndpoints.cs`).
+2. W `Program.cs` dopisz `app.MapCompaniesEndpoints();`.
+3. Cała grupa tylko dla zalogowanych: `app.MapGroup(...).RequireAuthorization()`.
 
 Nazwa klasy musi kończyć się na `Endpoints`, a klasa musi być `static` – pilnują tego testy architektury.
