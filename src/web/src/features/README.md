@@ -16,9 +16,10 @@ Opcjonalnie: `hooks/` (własne hooki), `utils/` (funkcje pomocnicze).
 | `offers/` | Lista i wyszukiwarka ofert (backend: `GET /api/offers`) |
 | `analytics/` | Wskaźniki rynku i popularność technologii (backend: `GET /api/analytics/summary`, `GET /api/analytics/skills`) |
 | `cv/` | Wgranie CV i dopasowanie do ofert (backend: `POST /api/cv/analyze`) |
+| `auth/` | Logowanie, rejestracja, menu użytkownika, `useAuth()` (backend: `/api/auth/...`) |
 | `system-status/` | Wskaźnik, czy backend działa |
 
-Planowane: `auth/` (logowanie), `favorites/` (ulubione).
+Planowane: `favorites/` (ulubione).
 
 ## Kolejność pracy nad funkcją
 
