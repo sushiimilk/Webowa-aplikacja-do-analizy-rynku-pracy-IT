@@ -3,6 +3,7 @@ import { formatNumber } from '@/lib/format';
 import { offerSourceLabel } from '@/lib/offer-sources';
 import type { OfferListItem } from '../types';
 import { workModeLabels } from '../utils/work-mode';
+import { FavoriteButton } from './FavoriteButton';
 
 function formatSalary(offer: OfferListItem): string {
     if (offer.salaryMin === null && offer.salaryMax === null) return 'Wynagrodzenie nie podane';
@@ -15,18 +16,23 @@ function formatSalary(offer: OfferListItem): string {
 
 type OfferCardProps = {
     offer: OfferListItem;
+    isFavorite?: boolean;
+    onToggleFavorite?: () => void;
 };
 
-export function OfferCard({ offer }: OfferCardProps) {
+export function OfferCard({ offer, isFavorite = false, onToggleFavorite }: OfferCardProps) {
     const details = [offer.company, offer.location, offer.workMode && workModeLabels[offer.workMode]]
         .filter(Boolean)
         .join(' · ');
 
     return (
         <article className="offer-card">
-            <a className="offer-card__title" href={offer.sourceUrl} target="_blank" rel="noreferrer">
-                {offer.title}
-            </a>
+            <div className="offer-card__header">
+                <a className="offer-card__title" href={offer.sourceUrl} target="_blank" rel="noreferrer">
+                    {offer.title}
+                </a>
+                {onToggleFavorite && <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />}
+            </div>
             <p className="offer-card__details">{details}</p>
             <p className="offer-card__salary">{formatSalary(offer)}</p>
             <p className="offer-card__source">

@@ -2,6 +2,7 @@ import { StatusMessage } from '@/components/ui/StatusMessage';
 import { formatNumber } from '@/lib/format';
 import { useAsync } from '@/lib/use-async';
 import { getOffers } from '../api/get-offers';
+import { useFavoriteIds } from '../hooks/use-favorite-ids';
 import type { OfferFilters } from '../types';
 import { OfferCard } from './OfferCard';
 import { OffersPagination } from './OffersPagination';
@@ -21,6 +22,7 @@ export function OffersList({ filters, page, onPageChange }: OffersListProps) {
         () => getOffers({ phrase, workMode: workMode ?? undefined, page, pageSize: PAGE_SIZE }),
         [phrase, workMode, page],
     );
+    const favorites = useFavoriteIds();
 
     if (offers.status === 'loading') return <StatusMessage>Ładowanie ofert...</StatusMessage>;
     if (offers.status === 'error') return <StatusMessage variant="error">Nie udało się pobrać ofert.</StatusMessage>;
@@ -38,7 +40,12 @@ export function OffersList({ filters, page, onPageChange }: OffersListProps) {
 
             <div className="offers-grid">
                 {items.map((offer) => (
-                    <OfferCard key={offer.id} offer={offer} />
+                    <OfferCard
+                        key={offer.id}
+                        offer={offer}
+                        isFavorite={favorites.isFavorite(offer.id)}
+                        onToggleFavorite={favorites.enabled ? () => void favorites.toggle(offer.id) : undefined}
+                    />
                 ))}
             </div>
 

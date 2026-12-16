@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { UserMenu } from '@/features/auth/components/UserMenu';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { BackendStatus } from '@/features/system-status/components/BackendStatus';
 
 const links = [
@@ -8,13 +9,18 @@ const links = [
     { to: '/cv', label: 'Dopasuj CV' },
 ];
 
+const userLinks = [{ to: '/ulubione', label: 'Ulubione' }];
+
 export function Layout() {
+    const { user } = useAuth();
+    const visibleLinks = user ? [...links, ...userLinks] : links;
+
     return (
         <div className="layout">
             <header className="navbar">
                 <span className="brand">RynekIT</span>
                 <nav>
-                    {links.map((link) => (
+                    {visibleLinks.map((link) => (
                         <NavLink key={link.to} to={link.to} end>
                             {link.label}
                         </NavLink>
