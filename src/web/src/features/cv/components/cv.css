@@ -113,3 +113,47 @@
     color: #d64545;
     border-style: dashed;
 }
+
+.cv-gaps {
+    margin-bottom: 1.5rem;
+}
+
+.cv-gaps__intro {
+    margin: 0 0 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.cv-gaps__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.cv-gaps__item {
+    display: grid;
+    grid-template-columns: 110px 1fr 60px;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.cv-gaps__track {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--color-border);
+}
+
+.cv-gaps__bar {
+    display: block;
+    height: 100%;
+    border-radius: 5px;
+    background: #d64545;
+}
+
+.cv-gaps__count {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    text-align: right;
+}

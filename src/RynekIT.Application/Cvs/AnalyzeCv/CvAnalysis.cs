@@ -6,6 +6,7 @@ public sealed record CvOfferMatch(
     int OfferId,
     string Title,
     string Company,
+    string Source,
     string SourceUrl,
     int MatchPercent,
     IReadOnlyList<string> MatchedSkills,

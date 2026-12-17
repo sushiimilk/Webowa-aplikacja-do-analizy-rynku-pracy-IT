@@ -16,6 +16,8 @@
 | `/` | `features/offers` – lista ofert z filtrami |
 | `/statystyki` | `features/analytics` – wskaźniki i popularność technologii |
 | `/cv` | `features/cv` – dopasowanie CV do ofert |
+| `/ulubione` | `features/offers` – ulubione oferty (link w menu tylko dla zalogowanych) |
+| `/logowanie`, `/rejestracja` | `features/auth` – logowanie i zakładanie konta |
 
 ## Jak dodać nową stronę
 

@@ -40,6 +40,7 @@ public sealed class SearchOffersHandler(IAppDbContext db)
                 o.SalaryMin,
                 o.SalaryMax,
                 o.SalaryCurrency,
+                o.Source,
                 o.SourceUrl,
                 o.PublishedAt))
             .ToListAsync(cancellationToken);

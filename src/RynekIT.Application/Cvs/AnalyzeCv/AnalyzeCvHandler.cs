@@ -72,14 +72,14 @@ public sealed class AnalyzeCvHandler(IAppDbContext db, ICvTextReader textReader)
         var offers = await db.Offers
             .AsNoTracking()
             .Where(o => rankedIds.Contains(o.Id))
-            .Select(o => new { o.Id, o.Title, Company = o.Company.Name, o.SourceUrl })
+            .Select(o => new { o.Id, o.Title, Company = o.Company.Name, o.Source, o.SourceUrl })
             .ToDictionaryAsync(o => o.Id, cancellationToken);
 
         var matches = ranked
             .Select(r =>
             {
                 var offer = offers[r.OfferId];
-                return new CvOfferMatch(offer.Id, offer.Title, offer.Company, offer.SourceUrl, r.Percent, r.Matched, r.Missing);
+                return new CvOfferMatch(offer.Id, offer.Title, offer.Company, offer.Source, offer.SourceUrl, r.Percent, r.Matched, r.Missing);
             })
             .ToList();
 
