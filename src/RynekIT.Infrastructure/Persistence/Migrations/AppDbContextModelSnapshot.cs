@@ -266,6 +266,60 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RynekIT.Domain.Offers.OfferSalary", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EmploymentType")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("OfferId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SalaryCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("nchar(3)")
+                        .IsFixedLength();
+
+                    b.Property<decimal?>("SalaryMax")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("SalaryMaxNormalized")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("SalaryMin")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<decimal?>("SalaryMinNormalized")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("SalaryPeriod")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OfferId", "EmploymentType")
+                        .IsUnique()
+                        .HasFilter("[EmploymentType] IS NOT NULL");
+
+                    b.ToTable("OfferSalaries", t =>
+                        {
+                            t.HasCheckConstraint("CK_OfferSalaries_SalaryNormalizedRange", "[SalaryMinNormalized] IS NULL OR [SalaryMaxNormalized] IS NULL OR [SalaryMinNormalized] <= [SalaryMaxNormalized]");
+
+                            t.HasCheckConstraint("CK_OfferSalaries_SalaryRange", "[SalaryMin] IS NULL OR [SalaryMax] IS NULL OR [SalaryMin] <= [SalaryMax]");
+                        });
+                });
+
             modelBuilder.Entity("RynekIT.Domain.Offers.OfferSkill", b =>
                 {
                     b.Property<int>("OfferId")
@@ -569,6 +623,17 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("RynekIT.Domain.Offers.OfferSalary", b =>
+                {
+                    b.HasOne("RynekIT.Domain.Offers.Offer", "Offer")
+                        .WithMany("Salaries")
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Offer");
+                });
+
             modelBuilder.Entity("RynekIT.Domain.Offers.OfferSkill", b =>
                 {
                     b.HasOne("RynekIT.Domain.Offers.Offer", "Offer")
@@ -654,6 +719,8 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
                     b.Navigation("FavoritedBy");
 
                     b.Navigation("OfferSkills");
+
+                    b.Navigation("Salaries");
                 });
 
             modelBuilder.Entity("RynekIT.Domain.Skills.Skill", b =>

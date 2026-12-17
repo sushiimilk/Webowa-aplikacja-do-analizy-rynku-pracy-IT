@@ -12,6 +12,7 @@ public interface IAppDbContext
     DbSet<Skill> Skills { get; }
     DbSet<SkillAlias> SkillAliases { get; }
     DbSet<OfferSkill> OfferSkills { get; }
+    DbSet<OfferSalary> OfferSalaries { get; }
     DbSet<FavoriteOffer> FavoriteOffers { get; }
     DbSet<Cv> Cvs { get; }
     DbSet<CvSkill> CvSkills { get; }

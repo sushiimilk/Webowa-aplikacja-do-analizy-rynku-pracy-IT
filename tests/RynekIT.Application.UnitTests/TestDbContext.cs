@@ -13,6 +13,7 @@ internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : D
     public DbSet<Skill> Skills => Set<Skill>();
     public DbSet<SkillAlias> SkillAliases => Set<SkillAlias>();
     public DbSet<OfferSkill> OfferSkills => Set<OfferSkill>();
+    public DbSet<OfferSalary> OfferSalaries => Set<OfferSalary>();
     public DbSet<FavoriteOffer> FavoriteOffers => Set<FavoriteOffer>();
     public DbSet<Cv> Cvs => Set<Cv>();
     public DbSet<CvSkill> CvSkills => Set<CvSkill>();

@@ -30,5 +30,6 @@ public class Offer
     public DateTime FetchedAt { get; set; }
 
     public ICollection<OfferSkill> OfferSkills { get; set; } = new List<OfferSkill>();
+    public ICollection<OfferSalary> Salaries { get; set; } = new List<OfferSalary>();
     public ICollection<FavoriteOffer> FavoritedBy { get; set; } = new List<FavoriteOffer>();
 }

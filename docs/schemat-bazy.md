@@ -1,11 +1,12 @@
 # Schemat bazy danych RynekIT
 
-Diagram aktualny dla migracji `AddSkillCategoryAndAliases`. Tabele ASP.NET Core Identity pominięte, poza `AspNetUsers`.
+Diagram aktualny dla migracji `AddOfferSalaries`. Tabele ASP.NET Core Identity pominięte, poza `AspNetUsers`.
 
 ```mermaid
 erDiagram
     Companies ||--o{ Offers : "publikuje"
     Offers ||--o{ OfferSkills : "wymaga"
+    Offers ||--o{ OfferSalaries : "ma stawki"
     Skills ||--o{ OfferSkills : ""
     Skills ||--o{ SkillAliases : "ma warianty zapisu"
     AspNetUsers ||--o{ Cvs : "wgrywa"
@@ -37,6 +38,17 @@ erDiagram
         decimal SalaryMaxNormalized "NULL"
         datetime2 PublishedAt "NULL"
         datetime2 FetchedAt
+    }
+    OfferSalaries {
+        int Id PK
+        int OfferId FK "UK razem z EmploymentType"
+        nvarchar EmploymentType "Permanent / B2B / Mandate / Internship, NULL = nieznany"
+        decimal SalaryMin "NULL"
+        decimal SalaryMax "NULL"
+        nchar SalaryCurrency "ISO 4217, NULL"
+        nvarchar SalaryPeriod "Hour / Month / Year, NULL"
+        decimal SalaryMinNormalized "PLN/mies., NULL"
+        decimal SalaryMaxNormalized "PLN/mies., NULL"
     }
     Skills {
         int Id PK
@@ -99,18 +111,32 @@ erDiagram
 - `Source` to identyfikator źródła: `remoteok` (Remote OK), `solidjobs` (SOLID.Jobs) albo `nofluffjobs` (No Fluff Jobs).
 - `SourceOfferId` to identyfikator oferty w serwisie źródłowym (w No Fluff Jobs pole `reference`). Unikalny jest dopiero w parze z `Source`, bo różne serwisy mogą używać tych samych identyfikatorów.
 - `SourceUrl` to link do oryginalnego ogłoszenia. Jest wymagany, bo warunki Remote OK i No Fluff Jobs wymagają linku do oryginału.
-- Oferty Remote OK i SOLID.Jobs zostają w bazie także po zniknięciu ze źródła (archiwum do statystyk). Oferty No Fluff Jobs ETL usuwa z `Offers`, gdy znikną ze źródła, bo zgoda NFJ pozwala pokazywać tylko bieżące oferty (warunki: `src/scraper/src/rynekit_scraper/sources/README.md`). Oferta znika, gdy nie było jej w dwóch ostatnich pełnych pobraniach NFJ zapisanych w `stg.ScrapeRuns` (jedno pobranie to za mało, bo listing przesuwa się w trakcie scrapowania i pojedyncze oferty potrafią z niego wypaść). Dopóki w logu nie ma dwóch pełnych pobrań, ETL niczego nie usuwa. To, czy scraper widział ofertę, ETL sprawdza po `stg.RawOffers.FetchedAt`, a nie po `Offers.FetchedAt`, bo świeży wiersz pominięty przy walidacji (np. bez firmy) nie odświeża oferty w `Offers`, choć oferta dalej jest na stronie. Razem z ofertą znika jej wiersz w `stg.RawOffers`, żeby surowy JSON z NFJ nie zostawał w stagingu. Usunięcie oferty usuwa kaskadowo jej `OfferSkills` i `FavoriteOffers`.
+- Oferty Remote OK i SOLID.Jobs zostają w bazie także po zniknięciu ze źródła (archiwum do statystyk). Oferty No Fluff Jobs ETL usuwa z `Offers`, gdy znikną ze źródła, bo zgoda NFJ pozwala pokazywać tylko bieżące oferty (warunki: `src/scraper/src/rynekit_scraper/sources/README.md`). Oferta znika, gdy nie było jej w dwóch ostatnich pełnych pobraniach NFJ zapisanych w `stg.ScrapeRuns` (jedno pobranie to za mało, bo listing przesuwa się w trakcie scrapowania i pojedyncze oferty potrafią z niego wypaść). Dopóki w logu nie ma dwóch pełnych pobrań, ETL niczego nie usuwa. To, czy scraper widział ofertę, ETL sprawdza po `stg.RawOffers.FetchedAt`, a nie po `Offers.FetchedAt`, bo świeży wiersz pominięty przy walidacji (np. bez firmy) nie odświeża oferty w `Offers`, choć oferta dalej jest na stronie. Razem z ofertą znika jej wiersz w `stg.RawOffers`, żeby surowy JSON z NFJ nie zostawał w stagingu. Usunięcie oferty usuwa kaskadowo jej `OfferSkills`, `OfferSalaries` i `FavoriteOffers`.
 
 ### Wynagrodzenie
 
 - `SalaryMin` i `SalaryMax` przechowują wartości dokładnie tak, jak w ogłoszeniu. `NULL` oznacza brak widełek; nigdy nie zapisujemy `0`.
 - `SalaryCurrency` to kod waluty ISO 4217, np. `PLN`, `USD`, `EUR`.
 - `SalaryMinNormalized` i `SalaryMaxNormalized` są wypełniane przy przenoszeniu danych ze `stg.RawOffers` do `Offers`, po przeliczeniu na jedną walutę i jeden okres. Jednostka to PLN miesięcznie: USD i EUR przeliczane stałym kursem średnim NBP (w procedurze ETL; v4: tabela 233/A/NBP/2026 z 01.12.2026, USD 4,0779, EUR 4,4522), stawki roczne dzielone przez 12, godzinowe mnożone przez 168. Inne waluty nie są normalizowane. Kwoty poza zakresem 1000–200 000 zł/mies. traktujemy jako błąd źródła i zostawiamy `NULL`.
-- Normalizujemy tylko stawki UoP, bo kwoty B2B i UoP nie są porównywalne. Stawka innego rodzaju trafia tylko do `SalaryMin`/`SalaryMax` (widać ją na karcie oferty), a `...Normalized` zostaje `NULL`. Rodzaju umowy nie zapisujemy w `Offers`.
+- W kolumnach `Offers` normalizujemy tylko stawki UoP, bo kwoty B2B i UoP nie są porównywalne (wszystkie rodzaje umów z osobna: `OfferSalaries`, niżej). Stawka innego rodzaju trafia tylko do `SalaryMin`/`SalaryMax` (widać ją na karcie oferty), a `...Normalized` zostaje `NULL`. Rodzaju umowy nie zapisujemy w `Offers`.
   - Remote OK: jedna stawka bez rodzaju umowy, traktowana jak UoP.
   - SOLID.Jobs: stawka UoP, a gdy jej nie ma, stawka B2B.
   - No Fluff Jobs: jedna stawka na ofertę; `permanent` to UoP, a `b2b`, `zlecenie` i `intern` nie są normalizowane. Stawek dziennych (`Day`) nie zapisujemy wcale, bo `SalaryPeriod` nie ma takiej wartości.
 - Check constraints `CK_Offers_SalaryRange` i `CK_Offers_SalaryNormalizedRange` pilnują, żeby minimum nie było większe od maksimum.
+
+### Stawki według rodzaju umowy (`OfferSalaries`, od ETL v5)
+
+- Jedna oferta może mieć kilka stawek, po jednej na rodzaj umowy. Wiersz `OfferSalaries` to jedna stawka.
+- `EmploymentType` to enum zapisany jako tekst: `Permanent` (UoP), `B2B`, `Mandate` (umowa zlecenie), `Internship` (staż). `NULL` = rodzaj nieznany (Remote OK).
+- Mapowanie źródeł:
+  - SOLID.Jobs: `salary` i `secondarySalary`, do dwóch wierszy na ofertę (`UoP` → `Permanent`, `B2B` → `B2B`, `UZ` → `Mandate`, `Staż` → `Internship`). Gdy oba pola mają ten sam rodzaj umowy, bierzemy `salary`. Stawek `UoD` (umowa o dzieło) nie zapisujemy, bo enum nie ma takiego rodzaju.
+  - No Fluff Jobs: jedna stawka z `salary.type` (`permanent` → `Permanent`, `b2b` → `B2B`, `zlecenie` → `Mandate`, `intern` → `Internship`). Stawek dziennych (`Day`) i innych typów nadal nie zapisujemy, więc `NULL` zawsze oznacza Remote OK.
+  - Remote OK: jedna stawka z `EmploymentType = NULL`.
+- `...Normalized` (PLN miesięcznie, te same kursy, okresy i zakres 1000–200 000 zł co wyżej) liczymy **dla każdego rodzaju umowy**. Statystyki porównują stawki tylko w obrębie jednego rodzaju (np. mediana UoP osobno, mediana B2B osobno).
+- Unikalny indeks (`OfferId`, `EmploymentType`) z filtrem `EmploymentType IS NOT NULL`: najwyżej jedna stawka danego rodzaju na ofertę.
+- Check constraints `CK_OfferSalaries_SalaryRange` i `CK_OfferSalaries_SalaryNormalizedRange` jak w `Offers`.
+- Przy każdym przetworzeniu oferty ETL usuwa jej stare stawki i wstawia nowe. Usunięcie oferty usuwa jej stawki (kaskada).
+- Kolumny `Salary*` w `Offers` zostają na czas przejścia API i frontendu na `OfferSalaries` (ETL wypełnia je jak w v4). Potem usuniemy je osobną migracją.
 
 ### Pozostałe
 
