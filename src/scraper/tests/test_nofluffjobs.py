@@ -70,6 +70,12 @@ def test_stops_after_last_page(offers: list, calls: list[dict]) -> None:
     assert [call["params"]["pageTo"] for call in calls] == [1, 2]
 
 
+def test_marks_fetch_complete_after_last_page(calls: list[dict], events: list[str]) -> None:
+    source = make_source(events)
+    list(source.fetch())
+    assert source.complete is True
+
+
 def test_asks_limiter_before_every_request(offers: list, events: list[str]) -> None:
     assert events == ["wait", "request", "wait", "request"]
 
@@ -102,9 +108,12 @@ def test_stops_on_first_error_without_retry(
 
     monkeypatch.setattr(nofluffjobs.requests, "post", blocked_post)
 
+    source = make_source(events)
     with pytest.raises(requests.HTTPError):
-        list(make_source(events).fetch())
+        list(source.fetch())
     assert len(sent) == 1
+    assert source.complete is False
+
 
 def test_stops_when_page_brings_no_new_offers(
     monkeypatch: pytest.MonkeyPatch, events: list[str]
@@ -118,6 +127,41 @@ def test_stops_when_page_brings_no_new_offers(
 
     monkeypatch.setattr(nofluffjobs.requests, "post", repeating_post)
 
-    offers = list(make_source(events).fetch())
+    source = make_source(events)
+    offers = list(source.fetch())
     assert sent == [1, 2]
     assert [offer.source_offer_id for offer in offers] == ["AAAA0001"]
+    assert source.complete is False
+
+
+def test_last_page_with_only_duplicates_is_still_complete(
+    monkeypatch: pytest.MonkeyPatch, events: list[str]
+) -> None:
+    # listing przesunal sie w trakcie crawla: ostatnia strona ma tylko oferty, ktore juz byly
+    same_page = {**PAGES[0], "totalPages": 2}
+    sent = []
+
+    def repeating_post(url: str, params: dict, **kwargs) -> FakeResponse:
+        sent.append(params["pageTo"])
+        return FakeResponse(same_page)
+
+    monkeypatch.setattr(nofluffjobs.requests, "post", repeating_post)
+
+    source = make_source(events)
+    list(source.fetch())
+    assert sent == [1, 2]
+    assert source.complete is True
+
+
+def test_empty_listing_is_not_complete(
+    monkeypatch: pytest.MonkeyPatch, events: list[str]
+) -> None:
+    # pusta lista oznaczona jako pelna pozwolilaby ETL usunac wszystkie oferty NFJ
+    empty_page = {**PAGES[0], "postings": [], "totalPages": 0}
+    monkeypatch.setattr(
+        nofluffjobs.requests, "post", lambda url, **kwargs: FakeResponse(empty_page)
+    )
+
+    source = make_source(events)
+    assert list(source.fetch()) == []
+    assert source.complete is False

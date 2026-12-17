@@ -82,26 +82,40 @@ erDiagram
         datetime2 FetchedAt
         datetime2 ProcessedAt "NULL = nieprzetworzona"
     }
+    ScrapeRuns["stg.ScrapeRuns"] {
+        int Id PK
+        nvarchar Source
+        datetime2 StartedAt
+        datetime2 FinishedAt "NULL"
+        int OfferCount "NULL"
+        bit Completed "1 = pelne pobranie"
+    }
 ```
 
 ## Zasady modelu
 
 ### Pochodzenie ofert
 
-- `Source` to identyfikator źródła, np. `remoteok`, `himalayas`.
-- `SourceOfferId` to identyfikator oferty w serwisie źródłowym. Unikalny jest dopiero w parze z `Source`, bo różne serwisy mogą używać tych samych identyfikatorów.
-- `SourceUrl` to link do oryginalnego ogłoszenia. Jest wymagany, bo warunki API Remote OK wymagają linku do oryginału.
+- `Source` to identyfikator źródła: `remoteok` (Remote OK), `solidjobs` (SOLID.Jobs) albo `nofluffjobs` (No Fluff Jobs).
+- `SourceOfferId` to identyfikator oferty w serwisie źródłowym (w No Fluff Jobs pole `reference`). Unikalny jest dopiero w parze z `Source`, bo różne serwisy mogą używać tych samych identyfikatorów.
+- `SourceUrl` to link do oryginalnego ogłoszenia. Jest wymagany, bo warunki Remote OK i No Fluff Jobs wymagają linku do oryginału.
+- Oferty Remote OK i SOLID.Jobs zostają w bazie także po zniknięciu ze źródła (archiwum do statystyk). Oferty No Fluff Jobs ETL usuwa z `Offers`, gdy znikną ze źródła, bo zgoda NFJ pozwala pokazywać tylko bieżące oferty (warunki: `src/scraper/src/rynekit_scraper/sources/README.md`). Oferta znika, gdy nie było jej w dwóch ostatnich pełnych pobraniach NFJ zapisanych w `stg.ScrapeRuns` (jedno pobranie to za mało, bo listing przesuwa się w trakcie scrapowania i pojedyncze oferty potrafią z niego wypaść). Dopóki w logu nie ma dwóch pełnych pobrań, ETL niczego nie usuwa. To, czy scraper widział ofertę, ETL sprawdza po `stg.RawOffers.FetchedAt`, a nie po `Offers.FetchedAt`, bo świeży wiersz pominięty przy walidacji (np. bez firmy) nie odświeża oferty w `Offers`, choć oferta dalej jest na stronie. Razem z ofertą znika jej wiersz w `stg.RawOffers`, żeby surowy JSON z NFJ nie zostawał w stagingu. Usunięcie oferty usuwa kaskadowo jej `OfferSkills` i `FavoriteOffers`.
 
 ### Wynagrodzenie
 
 - `SalaryMin` i `SalaryMax` przechowują wartości dokładnie tak, jak w ogłoszeniu. `NULL` oznacza brak widełek; nigdy nie zapisujemy `0`.
-- `SalaryCurrency` to kod waluty ISO 4217, np. `PLN`, `USD`.
-- `SalaryMinNormalized` i `SalaryMaxNormalized` są wypełniane przy przenoszeniu danych ze `stg.RawOffers` do `Offers`, po przeliczeniu na jedną walutę i jeden okres. Jednostka to PLN miesięcznie: USD przeliczane stałym kursem NBP (w procedurze ETL), stawki roczne dzielone przez 12, godzinowe mnożone przez 168. Kwoty poza zakresem 1000–200 000 zł/mies. traktujemy jako błąd źródła i zostawiamy `NULL`. Z SOLID.Jobs bierzemy stawkę UoP, a gdy jej nie ma, stawkę B2B. Stawka B2B trafia tylko do `SalaryMin`/`SalaryMax` (widać ją na karcie oferty), a `...Normalized` zostaje `NULL`, bo kwoty B2B i UoP nie są porównywalne. Rodzaju umowy nie zapisujemy w `Offers`.
+- `SalaryCurrency` to kod waluty ISO 4217, np. `PLN`, `USD`, `EUR`.
+- `SalaryMinNormalized` i `SalaryMaxNormalized` są wypełniane przy przenoszeniu danych ze `stg.RawOffers` do `Offers`, po przeliczeniu na jedną walutę i jeden okres. Jednostka to PLN miesięcznie: USD i EUR przeliczane stałym kursem średnim NBP (w procedurze ETL; v4: tabela 233/A/NBP/2026 z 01.12.2026, USD 4,0779, EUR 4,4522), stawki roczne dzielone przez 12, godzinowe mnożone przez 168. Inne waluty nie są normalizowane. Kwoty poza zakresem 1000–200 000 zł/mies. traktujemy jako błąd źródła i zostawiamy `NULL`.
+- Normalizujemy tylko stawki UoP, bo kwoty B2B i UoP nie są porównywalne. Stawka innego rodzaju trafia tylko do `SalaryMin`/`SalaryMax` (widać ją na karcie oferty), a `...Normalized` zostaje `NULL`. Rodzaju umowy nie zapisujemy w `Offers`.
+  - Remote OK: jedna stawka bez rodzaju umowy, traktowana jak UoP.
+  - SOLID.Jobs: stawka UoP, a gdy jej nie ma, stawka B2B.
+  - No Fluff Jobs: jedna stawka na ofertę; `permanent` to UoP, a `b2b`, `zlecenie` i `intern` nie są normalizowane. Stawek dziennych (`Day`) nie zapisujemy wcale, bo `SalaryPeriod` nie ma takiej wartości.
 - Check constraints `CK_Offers_SalaryRange` i `CK_Offers_SalaryNormalizedRange` pilnują, żeby minimum nie było większe od maksimum.
 
 ### Pozostałe
 
 - `WorkMode` i `SalaryPeriod` są zapisywane jako tekst, żeby zapytania SQL były czytelne.
+- No Fluff Jobs: `WorkMode` pochodzi z `location.type` (`remote`, `hybrid`, `onsite`), bo `fullyRemote` w liście ofert jest zawsze `false`. `Location` to miasta z `location.places` bez wpisu `Remote`, z angielskimi nazwami głównych miast zamienionymi na polskie (np. `Warsaw` → `Warszawa`).
 - Usunięcie firmy nie usuwa jej ofert (`DeleteBehavior.Restrict`).
 - `Skills` to wspólny słownik dla ofert i CV, więc dopasowanie CV do oferty to złączenie po `SkillId`.
 - Konta użytkowników obsługuje ASP.NET Core Identity (`AppUser : IdentityUser`). Aplikacja nie przechowuje haseł samodzielnie, tylko ich skróty.
@@ -146,4 +160,8 @@ WHEN NOT MATCHED THEN
     VALUES (s.Source, s.SourceOfferId, s.SourceUrl, s.RawJson);
 ```
 
-Kolumna `ProcessedAt` z wartością `NULL` oznacza ofertę, której ETL jeszcze nie przeniósł do `Offers`. Długości kolumn (`Source` 50, `SourceOfferId` 100, `SourceUrl` 500) trzeba zweryfikować na danych z pierwszego zaimplementowanego źródła.
+Kolumna `ProcessedAt` z wartością `NULL` oznacza ofertę, której ETL jeszcze nie obsłużył. Od v4 ETL ustawia `ProcessedAt` także dla wierszy, które pominął (brak firmy lub tytułu, niepoprawny JSON), żeby nie wczytywać ich przy każdym uruchomieniu. Wiersze źródła, którego procedura jeszcze nie obsługuje, zostają z `NULL` i czekają na nową wersję ETL. Długości kolumn (`Source` 50, `SourceOfferId` 100, `SourceUrl` 500) trzeba zweryfikować na danych z pierwszego zaimplementowanego źródła.
+
+### `stg.ScrapeRuns`
+
+Log przebiegów scrapera, po jednym wierszu na źródło w każdym uruchomieniu. Scraper wstawia wiersz przed pobieraniem (`StartedAt`), a na końcu ustawia `FinishedAt`, `OfferCount` i `Completed`. `Completed = 1` oznacza, że źródło zostało przejrzane do końca. Dla No Fluff Jobs to przejście przez wszystkie strony (`totalPages`). Błąd HTTP albo zadziałanie bezpiecznika stronicowania zostawia `Completed = 0`, więc ETL nie usunie na podstawie takiego przebiegu żadnych ofert. Pusta lista ofert z NFJ też daje `Completed = 0`. Scraper pisze do logu osobnym połączeniem z autocommitem, więc wpis nie trzyma blokady przez cały crawl i nie blokuje ETL. Oferty źródła są zatwierdzane (co 100 ofert i na końcu źródła), zanim przebieg dostanie `Completed = 1`. Błąd zapisu do logu (np. brak tabeli) scraper tylko loguje, oferty i tak trafiają do `stg.RawOffers`. Tabela nie jest w modelu EF: tworzy ją migracja `AddNoFluffJobsToEtl` skryptem SQL, pisze do niej tylko scraper, a czyta tylko ETL.

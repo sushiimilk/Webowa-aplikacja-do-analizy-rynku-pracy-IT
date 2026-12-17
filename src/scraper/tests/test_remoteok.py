@@ -36,3 +36,11 @@ def test_offer_has_source_and_link(offers: list) -> None:
 
 def test_raw_json_keeps_whole_offer_unchanged(offers: list) -> None:
     assert json.loads(offers[0].raw_json) == SAMPLE[1]
+
+
+def test_marks_fetch_complete_after_reading_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(remoteok.requests, "get", lambda *args, **kwargs: FakeResponse())
+    source = RemoteOkSource(user_agent="test")
+    assert source.complete is False
+    list(source.fetch())
+    assert source.complete is True

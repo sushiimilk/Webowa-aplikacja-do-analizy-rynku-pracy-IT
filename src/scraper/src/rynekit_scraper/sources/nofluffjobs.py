@@ -39,6 +39,7 @@ class NoFluffJobsSource(OfferSource):
         self._limiter = limiter
 
     def fetch(self) -> Iterable[RawOffer]:
+        self.complete = False
         seen = set()
         page_to = 1
         while True:
@@ -70,11 +71,18 @@ class NoFluffJobsSource(OfferSource):
                     source_url=OFFER_URL + item["url"],
                     raw_json=json.dumps(item, ensure_ascii=False),
                 )
+            # najpierw sprawdzamy ostatnia strone: gdy listing sie przesunie, ostatnia strona
+            # moze miec same duplikaty, a pobranie i tak jest pelne
+            if page_to >= page["totalPages"]:
+                # pusta lista to raczej awaria po stronie NFJ niz brak ofert - taki przebieg
+                # oznaczony jako pelny pozwolilby ETL usunac wszystkie oferty NFJ
+                self.complete = bool(seen)
+                if not seen:
+                    logger.warning("NoFluffJobs: pusta lista ofert - pobranie niepełne")
+                break
             if new_on_page == 0:
                 logger.warning(
                     "NoFluffJobs: strona %d nie zawiera nowych ofert - przerywam", page_to
                 )
                 break
             page_to += 1
-            if page_to > page["totalPages"]:
-                break
