@@ -9,24 +9,32 @@ BEGIN
     DECLARE @UsdToPln decimal(9,4) = 4.0779;
     DECLARE @EurToPln decimal(9,4) = 4.4522;
 
-    -- oferty No Fluff Jobs, ktorych nie bylo w tylu ostatnich PELNYCH pobraniach, sa usuwane
-    -- (warunek 4 zgody NFJ). Pelne pobranie scraper zapisuje w stg.ScrapeRuns (Completed = 1)
+    -- oferty No Fluff Jobs, ktorych nie bylo w tylu ostatnich PELNYCH pobraniach albo ktorych
+    -- zaden przebieg nie widzial przez @NfjMaxAgeHours, sa usuwane (warunek 4 zgody NFJ).
+    -- Pelne pobranie scraper zapisuje w stg.ScrapeRuns (Completed = 1)
     -- dopiero po ostatniej stronie. 2 zamiast 1, bo listing przesuwa sie w trakcie scrapowania
     -- i pojedyncze oferty potrafia wypasc z jednego przebiegu.
     DECLARE @NfjKeepRuns int = 2;
+    DECLARE @NfjMaxAgeHours int = 72;
 
-    -- granica: start @NfjKeepRuns-tego od konca pelnego pobrania NFJ.
-    -- Starszy FetchedAt = oferty nie bylo w zadnym z nich. Za malo pelnych pobran = nic nie usuwamy.
-    DECLARE @nfjCutoff datetime2 = NULL;
+    DECLARE @etlStart datetime2 = SYSUTCDATETIME();
+
+    -- granica: pozniejsza z dwoch - start @NfjKeepRuns-tego od konca pelnego pobrania NFJ
+    -- albo @NfjMaxAgeHours temu. Starszy FetchedAt = oferta do usuniecia.
+    DECLARE @nfjCutoff datetime2 = DATEADD(HOUR, -@NfjMaxAgeHours, @etlStart);
+    DECLARE @nfjRunsCutoff datetime2 = NULL;
 
     IF (SELECT COUNT(*) FROM stg.ScrapeRuns WHERE Source = N'nofluffjobs' AND Completed = 1) >= @NfjKeepRuns
-        SELECT @nfjCutoff = MIN(r.StartedAt)
+        SELECT @nfjRunsCutoff = MIN(r.StartedAt)
         FROM (
             SELECT TOP (@NfjKeepRuns) StartedAt
             FROM stg.ScrapeRuns
             WHERE Source = N'nofluffjobs' AND Completed = 1
             ORDER BY StartedAt DESC
         ) r;
+
+    IF @nfjRunsCutoff > @nfjCutoff
+        SET @nfjCutoff = @nfjRunsCutoff;
 
     -- #1. tabela tymczasowa
     CREATE TABLE #batch (
@@ -379,10 +387,10 @@ BEGIN
         UPDATE r
         SET ProcessedAt = SYSUTCDATETIME()
         FROM stg.RawOffers r
-        WHERE r.Id IN (SELECT RawId FROM @map UNION SELECT RawId FROM @skippedIds);
+        WHERE r.Id IN (SELECT RawId FROM @map UNION SELECT RawId FROM @skippedIds)
+          AND r.FetchedAt < @etlStart;
 
-        -- #12b. No Fluff Jobs: usuwamy oferty, ktorych nie bylo w @NfjKeepRuns ostatnich pelnych
-        --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
+        -- #12b. No Fluff Jobs: usuwamy oferty sprzed @nfjCutoff (warunek 4 zgody NFJ). FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
         --       Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
         --       O tym, czy scraper widzial oferte, decyduje stg.RawOffers.FetchedAt, a nie Offers.FetchedAt:
         --       gdy swiezy wiersz odpadnie w #5 (np. pusta firma), Offers.FetchedAt sie nie zmienia,
