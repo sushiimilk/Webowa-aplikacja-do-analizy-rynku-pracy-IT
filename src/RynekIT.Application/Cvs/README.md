@@ -27,6 +27,7 @@ Analiza jest jednorazowa: CV nie jest zapisywane w bazie (tabela `Cvs` wymaga za
 - Bierzemy oferty, które mają co najmniej jedną technologię z CV.
 - `matchPercent` = technologie oferty, które są w CV ÷ wszystkie technologie oferty (zaokrąglone).
 - `matchedSkills` / `missingSkills` – technologie oferty, które w CV są / których brakuje.
+- `source` / `sourceUrl` – źródło oferty i link do oryginału (warunki źródeł wymagają ich przy każdej wyświetlanej ofercie).
 - Kolejność ustala wynik łączony (miara F1, czyli średnia harmoniczna dwóch udziałów):
   - jaką część technologii oferty masz w CV (to jest wyświetlany `matchPercent`),
   - jaką część technologii z CV oferta wykorzystuje.

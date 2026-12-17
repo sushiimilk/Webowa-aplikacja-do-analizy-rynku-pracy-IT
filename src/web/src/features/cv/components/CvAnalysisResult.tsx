@@ -1,5 +1,9 @@
+import { SourceLink } from '@/components/ui/SourceLink';
 import { StatusMessage } from '@/components/ui/StatusMessage';
+import { offerSourceLabel } from '@/lib/offer-sources';
 import type { CvAnalysis, CvOfferMatch } from '../types';
+import { getSkillGaps } from '../utils/skill-gaps';
+import { CvSkillGaps } from './CvSkillGaps';
 import { SkillTag } from './SkillTag';
 
 function MatchCard({ match }: { match: CvOfferMatch }) {
@@ -11,7 +15,9 @@ function MatchCard({ match }: { match: CvOfferMatch }) {
                 </a>
                 <span className="cv-match__percent">{match.matchPercent}%</span>
             </div>
-            <p className="cv-match__company">{match.company}</p>
+            <p className="cv-match__company">
+                {match.company} · <SourceLink label={offerSourceLabel(match.source)} url={match.sourceUrl} />
+            </p>
 
             <div className="cv-match__track">
                 <span className="cv-match__bar" style={{ width: `${match.matchPercent}%` }} />
@@ -34,6 +40,8 @@ type CvAnalysisResultProps = {
 };
 
 export function CvAnalysisResult({ analysis }: CvAnalysisResultProps) {
+    const gaps = getSkillGaps(analysis.matches);
+
     return (
         <div className="cv-result">
             <h2>Rozpoznane umiejętności</h2>
@@ -46,6 +54,8 @@ export function CvAnalysisResult({ analysis }: CvAnalysisResultProps) {
                     ))}
                 </div>
             )}
+
+            {gaps.length > 0 && <CvSkillGaps gaps={gaps} offerCount={analysis.matches.length} />}
 
             <h2>Najlepiej dopasowane oferty</h2>
             <p className="cv-result__legend">

@@ -62,3 +62,10 @@ def test_offer_has_source_and_link(offers: list) -> None:
 
 def test_raw_json_keeps_whole_offer_unchanged(offers: list) -> None:
     assert json.loads(offers[1].raw_json) == PAGES[1]["jobs"][0]
+
+
+def test_marks_fetch_complete_after_last_page(calls: list[dict]) -> None:
+    source = SolidJobsSource(user_agent="test", campaign="test-campaign")
+    assert source.complete is False
+    list(source.fetch())
+    assert source.complete is True

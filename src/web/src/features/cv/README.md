@@ -8,7 +8,7 @@ Strona `/cv`. Plik jest wysyłany do backendu, który rozpoznaje w nim technolog
 | `api/analyze-cv.ts` | `analyzeCv(file)` – wysyła plik `POST /api/cv/analyze` jako `multipart/form-data` |
 | `components/CvPage.tsx` | Strona. Stan analizy prowadzony ręcznie (`idle / loading / error / success`), bo startuje po kliknięciu, a nie po wejściu na stronę. Przy błędzie pokazuje komunikat z backendu (np. „W pliku nie ma tekstu”), jeśli przyszedł |
 | `components/CvUploadForm.tsx` | Wybór pliku i walidacja (format, rozmiar) |
-| `components/CvAnalysisResult.tsx` | Rozpoznane umiejętności i lista ofert z % dopasowania |
+| `components/CvAnalysisResult.tsx` | Rozpoznane umiejętności i lista ofert z % dopasowania, nazwą źródła i linkiem do oryginału |
 | `components/SkillTag.tsx` | Etykietka umiejętności (zwykła / „masz” / „brakuje”) |
 
 `SkillTag` jest tu, bo na razie używa go tylko CV. Gdy będzie potrzebny w innej funkcji (np. na karcie oferty) – przenieś go do `components/ui/`.

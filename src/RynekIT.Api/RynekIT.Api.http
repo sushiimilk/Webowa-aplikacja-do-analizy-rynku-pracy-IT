@@ -19,3 +19,53 @@ GET {{Host}}/api/analytics/skills?top=10
 Accept: application/json
 
 ###
+
+@HttpsHost = https://localhost:7119
+
+POST {{HttpsHost}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Haslo1234"
+}
+
+###
+
+POST {{HttpsHost}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "Haslo1234",
+  "rememberMe": false
+}
+
+###
+
+GET {{HttpsHost}}/api/auth/me
+Accept: application/json
+
+###
+
+POST {{HttpsHost}}/api/auth/logout
+
+###
+
+GET {{HttpsHost}}/api/favorites
+Accept: application/json
+
+###
+
+GET {{HttpsHost}}/api/favorites/ids
+Accept: application/json
+
+###
+
+PUT {{HttpsHost}}/api/favorites/1
+
+###
+
+DELETE {{HttpsHost}}/api/favorites/1
+
+###

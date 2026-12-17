@@ -25,7 +25,7 @@ Offers/
 | `Offers/` | Wyszukiwanie i szczegóły ofert |
 | `Analytics/` | Statystyki rynku: wskaźniki i popularność technologii |
 | `Cvs/` | Analiza CV: rozpoznanie technologii i dopasowanie do ofert |
-| `Favorites/` | Ulubione oferty (do zrobienia) |
+| `Favorites/` | Ulubione oferty zalogowanego użytkownika: dodaj, usuń, lista |
 
 ## Jak dodać nowy przypadek użycia (krok po kroku)
 

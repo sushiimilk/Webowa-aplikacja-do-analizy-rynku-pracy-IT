@@ -384,11 +384,22 @@ BEGIN
         -- #12b. No Fluff Jobs: usuwamy oferty, ktorych nie bylo w @NfjKeepRuns ostatnich pelnych
         --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
         --       Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
+        --       O tym, czy scraper widzial oferte, decyduje stg.RawOffers.FetchedAt, a nie Offers.FetchedAt:
+        --       gdy swiezy wiersz odpadnie w #5 (np. pusta firma), Offers.FetchedAt sie nie zmienia,
+        --       a oferta wciaz jest na stronie.
         IF @nfjCutoff IS NOT NULL
         BEGIN
-            DELETE FROM dbo.Offers
-            WHERE Source = N'nofluffjobs'
-              AND FetchedAt < @nfjCutoff;
+            DELETE o
+            FROM dbo.Offers o
+            WHERE o.Source = N'nofluffjobs'
+              AND o.FetchedAt < @nfjCutoff
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM stg.RawOffers r
+                  WHERE r.Source = N'nofluffjobs'
+                    AND r.SourceOfferId = o.SourceOfferId
+                    AND r.FetchedAt >= @nfjCutoff
+              );
             SET @expired = @@ROWCOUNT;
 
             DELETE FROM stg.RawOffers

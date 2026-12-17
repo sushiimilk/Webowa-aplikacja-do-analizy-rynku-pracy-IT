@@ -5,6 +5,7 @@ Application potrzebuje bazy danych, ale **nie może** zależeć od Infrastructur
 | Plik | Co to |
 |---|---|
 | `IAppDbContext.cs` | Dostęp do tabel bazy. Implementuje go `AppDbContext` w Infrastructure |
+| `ICurrentUser.cs` | Kto jest zalogowany (`UserId`, `IsAuthenticated`). Implementuje go `CurrentUser` w `Infrastructure/Identity` na podstawie ciasteczka logowania |
 
 To się nazywa *Dependency Inversion* (odwrócenie zależności) – litera D w SOLID.
 

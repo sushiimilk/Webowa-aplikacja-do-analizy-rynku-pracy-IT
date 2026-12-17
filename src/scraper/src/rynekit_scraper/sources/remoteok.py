@@ -16,6 +16,7 @@ class RemoteOkSource(OfferSource):
         self.user_agent = user_agent
 
     def fetch(self) -> Iterable[RawOffer]:
+        self.complete = False
         response = requests.get(API_URL, headers={"User-Agent": self.user_agent}, timeout=30)
         response.raise_for_status()
         items = response.json()
@@ -28,3 +29,5 @@ class RemoteOkSource(OfferSource):
                 source_url=item["url"],
                 raw_json=json.dumps(item, ensure_ascii=False),
             )
+        # API zwraca wszystkie oferty w jednej odpowiedzi
+        self.complete = True
