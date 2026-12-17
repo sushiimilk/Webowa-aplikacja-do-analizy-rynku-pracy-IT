@@ -5,7 +5,8 @@ BEGIN
     SET XACT_ABORT ON;
 
     -- v5: stawki dla kazdego typu umowy (UoP, B2B, zlecenie, staz) w dbo.OfferSalaries,
-    --     przeliczone na PLN/mies. dla wszystkich typow. Kolumny Salary* w dbo.Offers bez zmian (jak w v4).
+    --     przeliczone na PLN/mies. dla wszystkich typow. Kolumny Salary* w dbo.Offers jak w v4,
+    --     z jednym wyjatkiem: Salary*Normalized tylko dla UoP (bez Remote OK, patrz #4).
 
     -- kursy srednie NBP do przeliczenia na PLN, tabela 233/A/NBP/2026 z 2026-12-01
     -- (zmiana kursu = nowa wersja procedury)
@@ -269,7 +270,9 @@ BEGIN
     SET SalaryMin = SalaryMax, SalaryMax = SalaryMin
     WHERE SalaryMin > SalaryMax;
 
-    -- #4. wynagrodzenie w PLN miesiecznie (do statystyk)
+    -- #4. wynagrodzenie w PLN miesiecznie w dbo.Offers - tylko UoP.
+    --     Remote OK nie podaje typu umowy, wiec nie moze wchodzic do mediany UoP (ustalenie zespolu).
+    --     Stawki wszystkich typow umow, z Remote OK wlacznie, sa w dbo.OfferSalaries (#4c-#4e).
     UPDATE b
     SET SalaryMinNormalized = ROUND(b.SalaryMin * c.Rate * p.Mul / p.Div, 2),
         SalaryMaxNormalized = ROUND(b.SalaryMax * c.Rate * p.Mul / p.Div, 2)
@@ -278,7 +281,7 @@ BEGIN
         ON c.Currency = b.SalaryCurrency
     JOIN (VALUES (N'Month', 1, 1), (N'Year', 1, 12), (N'Hour', 168, 1)) p (Period, Mul, Div)
         ON p.Period = b.SalaryPeriod
-    WHERE b.EmploymentType IS NULL OR b.EmploymentType = N'UoP';
+    WHERE b.EmploymentType = N'UoP';
 
     -- #4b. kwoty spoza sensownego zakresu (bledy w zrodle) nie ida do statystyk
     UPDATE #batch
@@ -484,13 +487,24 @@ BEGIN
         WHERE r.Id IN (SELECT RawId FROM @map UNION SELECT RawId FROM @skippedIds);
 
         -- #12b. No Fluff Jobs: usuwamy oferty, ktorych nie bylo w @NfjKeepRuns ostatnich pelnych
-        --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
-        --       Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
+        --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers, OfferSkills i OfferSalaries usuwaja sie
+        --       kaskadowo. Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
+        --       O tym, czy scraper widzial oferte, decyduje stg.RawOffers.FetchedAt, a nie Offers.FetchedAt:
+        --       gdy swiezy wiersz odpadnie w #5 (np. pusta firma), Offers.FetchedAt sie nie zmienia,
+        --       a oferta wciaz jest na stronie.
         IF @nfjCutoff IS NOT NULL
         BEGIN
-            DELETE FROM dbo.Offers
-            WHERE Source = N'nofluffjobs'
-              AND FetchedAt < @nfjCutoff;
+            DELETE o
+            FROM dbo.Offers o
+            WHERE o.Source = N'nofluffjobs'
+              AND o.FetchedAt < @nfjCutoff
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM stg.RawOffers r
+                  WHERE r.Source = N'nofluffjobs'
+                    AND r.SourceOfferId = o.SourceOfferId
+                    AND r.FetchedAt >= @nfjCutoff
+              );
             SET @expired = @@ROWCOUNT;
 
             DELETE FROM stg.RawOffers
