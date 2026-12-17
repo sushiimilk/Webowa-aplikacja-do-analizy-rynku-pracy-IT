@@ -287,7 +287,9 @@ BEGIN
        OR SalaryMinNormalized > 200000 OR SalaryMaxNormalized > 200000;
 
     -- #4c. stawki SOLID: salary i secondarySalary (do dwoch wierszy na oferte;
-    --      gdy oba maja ten sam typ umowy, bierzemy salary)
+    --      gdy oba maja ten sam typ umowy, bierzemy salary).
+    --      "Staz" (NCHAR, zeby plik zostal w ASCII) = Internship; UoD (umowa o dzielo) pomijamy,
+    --      bo enum EmploymentType jej nie zna.
     INSERT INTO #salaries (RawId, EmploymentType, SalaryMin, SalaryMax, SalaryCurrency, SalaryPeriod)
     SELECT RawId, EmploymentType, SalaryFrom, SalaryTo, Currency, Period
     FROM (
@@ -295,7 +297,8 @@ BEGIN
             b.RawId,
             CASE s.EmploymentType WHEN N'UoP' THEN N'Permanent'
                                   WHEN N'B2B' THEN N'B2B'
-                                  WHEN N'UZ'  THEN N'Mandate' END AS EmploymentType,
+                                  WHEN N'UZ'  THEN N'Mandate'
+                                  WHEN N'Sta' + NCHAR(380) THEN N'Internship' END AS EmploymentType,
             NULLIF(s.SalaryFrom, 0) AS SalaryFrom,
             NULLIF(s.SalaryTo, 0)   AS SalaryTo,
             UPPER(s.Currency)       AS Currency,
@@ -318,14 +321,15 @@ BEGIN
             Period         nvarchar(10)  '$.period'
         ) s
         WHERE b.Source = N'solidjobs'
-          AND s.EmploymentType IN (N'UoP', N'B2B', N'UZ')
+          AND s.EmploymentType IN (N'UoP', N'B2B', N'UZ', N'Sta' + NCHAR(380))
           AND s.Period IN (N'Hour', N'Month', N'Year')
           AND (NULLIF(s.SalaryFrom, 0) IS NOT NULL OR NULLIF(s.SalaryTo, 0) IS NOT NULL)
     ) x
     WHERE x.Nr = 1;
 
     -- #4d. stawki NFJ (jedna na oferte, typ z salary.type) i Remote OK (typ nieznany = NULL);
-    --      kwoty, waluta i okres jak w #batch (NFJ: stawki dzienne pominiete juz w #2c)
+    --      kwoty, waluta i okres jak w #batch (NFJ: stawki dzienne pominiete juz w #2c).
+    --      Nieznany typ NFJ pomijamy, zeby NULL zawsze znaczyl Remote OK.
     INSERT INTO #salaries (RawId, EmploymentType, SalaryMin, SalaryMax, SalaryCurrency, SalaryPeriod)
     SELECT
         b.RawId,
@@ -339,7 +343,9 @@ BEGIN
     FROM #batch b
     JOIN stg.RawOffers r ON r.Id = b.RawId
     CROSS APPLY OPENJSON(r.RawJson) WITH (SalaryType nvarchar(20) '$.salary.type') j
-    WHERE b.Source IN (N'nofluffjobs', N'remoteok')
+    WHERE (b.Source = N'remoteok'
+           OR (b.Source = N'nofluffjobs'
+               AND LOWER(j.SalaryType) IN (N'permanent', N'b2b', N'zlecenie', N'intern')))
       AND (b.SalaryMin IS NOT NULL OR b.SalaryMax IS NOT NULL);
 
     -- #4e. odwrocone widelki, przeliczenie na PLN/mies. dla KAZDEGO typu umowy, kwoty spoza zakresu
@@ -484,13 +490,24 @@ BEGIN
         WHERE r.Id IN (SELECT RawId FROM @map UNION SELECT RawId FROM @skippedIds);
 
         -- #12b. No Fluff Jobs: usuwamy oferty, ktorych nie bylo w @NfjKeepRuns ostatnich pelnych
-        --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers i OfferSkills usuwaja sie kaskadowo.
-        --       Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
+        --       pobraniach (warunek 4 zgody NFJ). FavoriteOffers, OfferSkills i OfferSalaries usuwaja sie
+        --       kaskadowo. Razem z nimi znika surowy JSON ze stagingu, zeby nie powstawalo archiwum ofert NFJ.
+        --       O tym, czy scraper widzial oferte, decyduje stg.RawOffers.FetchedAt, a nie Offers.FetchedAt:
+        --       gdy swiezy wiersz odpadnie w #5 (np. pusta firma), Offers.FetchedAt sie nie zmienia,
+        --       a oferta wciaz jest na stronie.
         IF @nfjCutoff IS NOT NULL
         BEGIN
-            DELETE FROM dbo.Offers
-            WHERE Source = N'nofluffjobs'
-              AND FetchedAt < @nfjCutoff;
+            DELETE o
+            FROM dbo.Offers o
+            WHERE o.Source = N'nofluffjobs'
+              AND o.FetchedAt < @nfjCutoff
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM stg.RawOffers r
+                  WHERE r.Source = N'nofluffjobs'
+                    AND r.SourceOfferId = o.SourceOfferId
+                    AND r.FetchedAt >= @nfjCutoff
+              );
             SET @expired = @@ROWCOUNT;
 
             DELETE FROM stg.RawOffers

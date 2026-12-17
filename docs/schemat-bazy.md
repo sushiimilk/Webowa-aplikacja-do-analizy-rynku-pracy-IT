@@ -129,8 +129,8 @@ erDiagram
 - Jedna oferta może mieć kilka stawek, po jednej na rodzaj umowy. Wiersz `OfferSalaries` to jedna stawka.
 - `EmploymentType` to enum zapisany jako tekst: `Permanent` (UoP), `B2B`, `Mandate` (umowa zlecenie), `Internship` (staż). `NULL` = rodzaj nieznany (Remote OK).
 - Mapowanie źródeł:
-  - SOLID.Jobs: `salary` i `secondarySalary`, do dwóch wierszy na ofertę (`UoP` → `Permanent`, `B2B` → `B2B`, `UZ` → `Mandate`). Gdy oba pola mają ten sam rodzaj umowy, bierzemy `salary`.
-  - No Fluff Jobs: jedna stawka z `salary.type` (`permanent` → `Permanent`, `b2b` → `B2B`, `zlecenie` → `Mandate`, `intern` → `Internship`). Stawek dziennych (`Day`) nadal nie zapisujemy.
+  - SOLID.Jobs: `salary` i `secondarySalary`, do dwóch wierszy na ofertę (`UoP` → `Permanent`, `B2B` → `B2B`, `UZ` → `Mandate`, `Staż` → `Internship`). Gdy oba pola mają ten sam rodzaj umowy, bierzemy `salary`. Stawek `UoD` (umowa o dzieło) nie zapisujemy, bo enum nie ma takiego rodzaju.
+  - No Fluff Jobs: jedna stawka z `salary.type` (`permanent` → `Permanent`, `b2b` → `B2B`, `zlecenie` → `Mandate`, `intern` → `Internship`). Stawek dziennych (`Day`) i innych typów nadal nie zapisujemy, więc `NULL` zawsze oznacza Remote OK.
   - Remote OK: jedna stawka z `EmploymentType = NULL`.
 - `...Normalized` (PLN miesięcznie, te same kursy, okresy i zakres 1000–200 000 zł co wyżej) liczymy **dla każdego rodzaju umowy**. Statystyki porównują stawki tylko w obrębie jednego rodzaju (np. mediana UoP osobno, mediana B2B osobno).
 - Unikalny indeks (`OfferId`, `EmploymentType`) z filtrem `EmploymentType IS NOT NULL`: najwyżej jedna stawka danego rodzaju na ofertę.
