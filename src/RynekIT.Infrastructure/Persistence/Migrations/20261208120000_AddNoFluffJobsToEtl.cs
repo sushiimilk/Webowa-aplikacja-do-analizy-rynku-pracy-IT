@@ -39,8 +39,10 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
         {
             migrationBuilder.Sql(SqlScripts.Load(SqlScripts.ProcessRawOffersV3));
 
-            // v3 nie obsluguje No Fluff Jobs
+            // v3 nie obsluguje No Fluff Jobs: usuwamy oferty NFJ i ich surowy JSON ze stagingu
+            // (v3 by go nie przetworzyla, a zgoda NFJ nie pozwala go trzymac)
             migrationBuilder.Sql("DELETE FROM dbo.Offers WHERE Source = N'nofluffjobs';");
+            migrationBuilder.Sql("DELETE FROM stg.RawOffers WHERE Source = N'nofluffjobs';");
             migrationBuilder.Sql("DROP TABLE IF EXISTS stg.ScrapeRuns;");
             migrationBuilder.Sql("UPDATE stg.RawOffers SET ProcessedAt = NULL;");
         }

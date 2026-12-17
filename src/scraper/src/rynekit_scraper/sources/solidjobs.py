@@ -20,6 +20,7 @@ class SolidJobsSource(OfferSource):
         self.campaign = campaign
 
     def fetch(self) -> Iterable[RawOffer]:
+        self.complete = False
         page_index = 0
         while True:
             response = requests.get(
@@ -41,5 +42,6 @@ class SolidJobsSource(OfferSource):
                 )
             page_index += 1
             if page_index >= page["totalPages"]:
+                self.complete = True
                 break
             time.sleep(PAUSE_SECONDS)

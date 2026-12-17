@@ -26,7 +26,7 @@ WHERE Id = ?;
 """
 
 
-def connect() -> pyodbc.Connection:
+def connect(autocommit: bool = False) -> pyodbc.Connection:
     connection_string = (
         "DRIVER={ODBC Driver 18 for SQL Server};"
         f"SERVER=127.0.0.1,{os.environ.get('MSSQL_PORT', '1433')};"
@@ -35,7 +35,7 @@ def connect() -> pyodbc.Connection:
         f"PWD={os.environ['MSSQL_SA_PASSWORD']};"
         "Encrypt=yes;TrustServerCertificate=yes;"
     )
-    return pyodbc.connect(connection_string, timeout=10)
+    return pyodbc.connect(connection_string, timeout=10, autocommit=autocommit)
 
 
 class RawOfferWriter:
@@ -64,6 +64,7 @@ class ScrapeRunLog:
     """Zapisuje przebiegi scrapera w stg.ScrapeRuns.
 
     ETL usuwa oferty NFJ tylko na podstawie pelnych przebiegow.
+    Polaczenie powinno miec autocommit, zeby kazdy wpis byl od razu zatwierdzony.
     """
 
     def __init__(self, connection: pyodbc.Connection) -> None:
