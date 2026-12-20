@@ -12,8 +12,8 @@ using RynekIT.Infrastructure.Persistence;
 namespace RynekIT.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261217114631_AddSalaryStatsView")]
-    partial class AddSalaryStatsView
+    [Migration("20261219181537_NfjMaxAgeInEtl")]
+    partial class NfjMaxAgeInEtl
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

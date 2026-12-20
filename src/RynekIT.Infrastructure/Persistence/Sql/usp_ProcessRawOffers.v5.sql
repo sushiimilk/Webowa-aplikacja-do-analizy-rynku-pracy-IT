@@ -5,8 +5,7 @@ BEGIN
     SET XACT_ABORT ON;
 
     -- v5: stawki dla kazdego typu umowy (UoP, B2B, zlecenie, staz) w dbo.OfferSalaries,
-    --     przeliczone na PLN/mies. dla wszystkich typow. Kolumny Salary* w dbo.Offers jak w v4,
-    --     z jednym wyjatkiem: Salary*Normalized tylko dla UoP (bez Remote OK, patrz #4).
+    --     przeliczone na PLN/mies. dla wszystkich typow. Kolumny Salary* w dbo.Offers bez zmian (jak w v4).
 
     -- kursy srednie NBP do przeliczenia na PLN, tabela 233/A/NBP/2026 z 2026-12-01
     -- (zmiana kursu = nowa wersja procedury)
@@ -270,9 +269,7 @@ BEGIN
     SET SalaryMin = SalaryMax, SalaryMax = SalaryMin
     WHERE SalaryMin > SalaryMax;
 
-    -- #4. wynagrodzenie w PLN miesiecznie w dbo.Offers - tylko UoP.
-    --     Remote OK nie podaje typu umowy, wiec nie moze wchodzic do mediany UoP (ustalenie zespolu).
-    --     Stawki wszystkich typow umow, z Remote OK wlacznie, sa w dbo.OfferSalaries (#4c-#4e).
+    -- #4. wynagrodzenie w PLN miesiecznie (do statystyk)
     UPDATE b
     SET SalaryMinNormalized = ROUND(b.SalaryMin * c.Rate * p.Mul / p.Div, 2),
         SalaryMaxNormalized = ROUND(b.SalaryMax * c.Rate * p.Mul / p.Div, 2)
@@ -281,7 +278,7 @@ BEGIN
         ON c.Currency = b.SalaryCurrency
     JOIN (VALUES (N'Month', 1, 1), (N'Year', 1, 12), (N'Hour', 168, 1)) p (Period, Mul, Div)
         ON p.Period = b.SalaryPeriod
-    WHERE b.EmploymentType = N'UoP';
+    WHERE b.EmploymentType IS NULL OR b.EmploymentType = N'UoP';
 
     -- #4b. kwoty spoza sensownego zakresu (bledy w zrodle) nie ida do statystyk
     UPDATE #batch
@@ -290,7 +287,9 @@ BEGIN
        OR SalaryMinNormalized > 200000 OR SalaryMaxNormalized > 200000;
 
     -- #4c. stawki SOLID: salary i secondarySalary (do dwoch wierszy na oferte;
-    --      gdy oba maja ten sam typ umowy, bierzemy salary)
+    --      gdy oba maja ten sam typ umowy, bierzemy salary).
+    --      "Staz" (NCHAR, zeby plik zostal w ASCII) = Internship; UoD (umowa o dzielo) pomijamy,
+    --      bo enum EmploymentType jej nie zna.
     INSERT INTO #salaries (RawId, EmploymentType, SalaryMin, SalaryMax, SalaryCurrency, SalaryPeriod)
     SELECT RawId, EmploymentType, SalaryFrom, SalaryTo, Currency, Period
     FROM (
@@ -298,7 +297,8 @@ BEGIN
             b.RawId,
             CASE s.EmploymentType WHEN N'UoP' THEN N'Permanent'
                                   WHEN N'B2B' THEN N'B2B'
-                                  WHEN N'UZ'  THEN N'Mandate' END AS EmploymentType,
+                                  WHEN N'UZ'  THEN N'Mandate'
+                                  WHEN N'Sta' + NCHAR(380) THEN N'Internship' END AS EmploymentType,
             NULLIF(s.SalaryFrom, 0) AS SalaryFrom,
             NULLIF(s.SalaryTo, 0)   AS SalaryTo,
             UPPER(s.Currency)       AS Currency,
@@ -321,14 +321,15 @@ BEGIN
             Period         nvarchar(10)  '$.period'
         ) s
         WHERE b.Source = N'solidjobs'
-          AND s.EmploymentType IN (N'UoP', N'B2B', N'UZ')
+          AND s.EmploymentType IN (N'UoP', N'B2B', N'UZ', N'Sta' + NCHAR(380))
           AND s.Period IN (N'Hour', N'Month', N'Year')
           AND (NULLIF(s.SalaryFrom, 0) IS NOT NULL OR NULLIF(s.SalaryTo, 0) IS NOT NULL)
     ) x
     WHERE x.Nr = 1;
 
     -- #4d. stawki NFJ (jedna na oferte, typ z salary.type) i Remote OK (typ nieznany = NULL);
-    --      kwoty, waluta i okres jak w #batch (NFJ: stawki dzienne pominiete juz w #2c)
+    --      kwoty, waluta i okres jak w #batch (NFJ: stawki dzienne pominiete juz w #2c).
+    --      Nieznany typ NFJ pomijamy, zeby NULL zawsze znaczyl Remote OK.
     INSERT INTO #salaries (RawId, EmploymentType, SalaryMin, SalaryMax, SalaryCurrency, SalaryPeriod)
     SELECT
         b.RawId,
@@ -342,7 +343,9 @@ BEGIN
     FROM #batch b
     JOIN stg.RawOffers r ON r.Id = b.RawId
     CROSS APPLY OPENJSON(r.RawJson) WITH (SalaryType nvarchar(20) '$.salary.type') j
-    WHERE b.Source IN (N'nofluffjobs', N'remoteok')
+    WHERE (b.Source = N'remoteok'
+           OR (b.Source = N'nofluffjobs'
+               AND LOWER(j.SalaryType) IN (N'permanent', N'b2b', N'zlecenie', N'intern')))
       AND (b.SalaryMin IS NOT NULL OR b.SalaryMax IS NOT NULL);
 
     -- #4e. odwrocone widelki, przeliczenie na PLN/mies. dla KAZDEGO typu umowy, kwoty spoza zakresu

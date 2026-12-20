@@ -58,10 +58,6 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "OfferSalaries");
-
-            // v4 liczy kolumny Salary*Normalized w Offers inaczej niz v5 (np. dla Remote OK),
-            // wiec wszystkie wiersze stagingu do ponownego przetworzenia (po cofnieciu: EXEC stg.usp_ProcessRawOffers)
-            migrationBuilder.Sql("UPDATE stg.RawOffers SET ProcessedAt = NULL;");
         }
     }
 }
