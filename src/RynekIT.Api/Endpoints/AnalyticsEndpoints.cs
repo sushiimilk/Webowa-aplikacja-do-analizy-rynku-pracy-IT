@@ -1,4 +1,5 @@
 using RynekIT.Application.Analytics.GetMarketSummary;
+using RynekIT.Application.Analytics.GetSalaryStatsByContract;
 using RynekIT.Application.Analytics.GetSkillDemand;
 
 namespace RynekIT.Api.Endpoints;
@@ -11,12 +12,22 @@ public static class AnalyticsEndpoints
 
         group.MapGet("/summary", GetMarketSummary).WithName("GetMarketSummary");
         group.MapGet("/skills", GetSkillDemand).WithName("GetSkillDemand");
+        group.MapGet("/salaries/contracts", GetSalaryStatsByContract).WithName("GetSalaryStatsByContract");
 
         return app;
     }
 
     private static async Task<IResult> GetMarketSummary(
         GetMarketSummaryHandler handler,
+        CancellationToken cancellationToken)
+    {
+        var result = await handler.HandleAsync(cancellationToken);
+
+        return TypedResults.Ok(result);
+    }
+
+    private static async Task<IResult> GetSalaryStatsByContract(
+        GetSalaryStatsByContractHandler handler,
         CancellationToken cancellationToken)
     {
         var result = await handler.HandleAsync(cancellationToken);

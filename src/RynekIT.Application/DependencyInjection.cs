@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using RynekIT.Application.Analytics.GetMarketSummary;
+using RynekIT.Application.Analytics.GetSalaryStatsByContract;
 using RynekIT.Application.Analytics.GetSkillDemand;
 using RynekIT.Application.Cvs.AnalyzeCv;
 using RynekIT.Application.Favorites.AddFavorite;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<SearchOffersHandler>();
         services.AddScoped<GetMarketSummaryHandler>();
         services.AddScoped<GetSkillDemandHandler>();
+        services.AddScoped<GetSalaryStatsByContractHandler>();
         services.AddScoped<AnalyzeCvHandler>();
         services.AddScoped<AddFavoriteHandler>();
         services.AddScoped<RemoveFavoriteHandler>();

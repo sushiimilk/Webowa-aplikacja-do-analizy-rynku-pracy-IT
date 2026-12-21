@@ -14,6 +14,7 @@ internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : D
     public DbSet<SkillAlias> SkillAliases => Set<SkillAlias>();
     public DbSet<OfferSkill> OfferSkills => Set<OfferSkill>();
     public DbSet<OfferSalary> OfferSalaries => Set<OfferSalary>();
+    public DbSet<SalaryStatsByContract> SalaryStatsByContract => Set<SalaryStatsByContract>();
     public DbSet<FavoriteOffer> FavoriteOffers => Set<FavoriteOffer>();
     public DbSet<Cv> Cvs => Set<Cv>();
     public DbSet<CvSkill> CvSkills => Set<CvSkill>();
@@ -32,5 +33,6 @@ internal sealed class TestDbContext(DbContextOptions<TestDbContext> options) : D
         modelBuilder.Entity<OfferSkill>().HasKey(x => new { x.OfferId, x.SkillId });
         modelBuilder.Entity<CvSkill>().HasKey(x => new { x.CvId, x.SkillId });
         modelBuilder.Entity<FavoriteOffer>().HasKey(x => new { x.UserId, x.OfferId });
+        modelBuilder.Entity<SalaryStatsByContract>().HasKey(x => x.EmploymentType);
     }
 }
