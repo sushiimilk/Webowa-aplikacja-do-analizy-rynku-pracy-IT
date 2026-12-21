@@ -1,6 +1,6 @@
 # Schemat bazy danych RynekIT
 
-Diagram aktualny dla migracji `AddOfferSalaries`. Tabele ASP.NET Core Identity pominięte, poza `AspNetUsers`.
+Diagram aktualny dla migracji `AddOfferSalaries` (`SalaryStatsByContract` dodaje tylko widok i ETL v7). Tabele ASP.NET Core Identity pominięte, poza `AspNetUsers`.
 
 ```mermaid
 erDiagram
@@ -119,7 +119,7 @@ erDiagram
 - `SalaryCurrency` to kod waluty ISO 4217, np. `PLN`, `USD`, `EUR`.
 - `SalaryMinNormalized` i `SalaryMaxNormalized` są wypełniane przy przenoszeniu danych ze `stg.RawOffers` do `Offers`, po przeliczeniu na jedną walutę i jeden okres. Jednostka to PLN miesięcznie: USD i EUR przeliczane stałym kursem średnim NBP (w procedurze ETL; v4: tabela 233/A/NBP/2026 z 01.12.2026, USD 4,0779, EUR 4,4522), stawki roczne dzielone przez 12, godzinowe mnożone przez 168. Inne waluty nie są normalizowane. Kwoty poza zakresem 1000–200 000 zł/mies. traktujemy jako błąd źródła i zostawiamy `NULL`.
 - W kolumnach `Offers` normalizujemy tylko stawki UoP, bo kwoty B2B i UoP nie są porównywalne (wszystkie rodzaje umów z osobna: `OfferSalaries`, niżej). Stawka innego rodzaju trafia tylko do `SalaryMin`/`SalaryMax` (widać ją na karcie oferty), a `...Normalized` zostaje `NULL`. Rodzaju umowy nie zapisujemy w `Offers`.
-  - Remote OK: jedna stawka bez rodzaju umowy, traktowana jak UoP.
+  - Remote OK: jedna stawka bez rodzaju umowy. Do v6 traktowana jak UoP, od v7 nie jest normalizowana w `Offers`, bo nie może wchodzić do mediany UoP (ustalenie zespołu). Jej kwota w PLN jest w `OfferSalaries` z `EmploymentType = NULL`.
   - SOLID.Jobs: stawka UoP, a gdy jej nie ma, stawka B2B.
   - No Fluff Jobs: jedna stawka na ofertę; `permanent` to UoP, a `b2b`, `zlecenie` i `intern` nie są normalizowane. Stawek dziennych (`Day`) nie zapisujemy wcale, bo `SalaryPeriod` nie ma takiej wartości.
 - Check constraints `CK_Offers_SalaryRange` i `CK_Offers_SalaryNormalizedRange` pilnują, żeby minimum nie było większe od maksimum.
@@ -136,7 +136,17 @@ erDiagram
 - Unikalny indeks (`OfferId`, `EmploymentType`) z filtrem `EmploymentType IS NOT NULL`: najwyżej jedna stawka danego rodzaju na ofertę.
 - Check constraints `CK_OfferSalaries_SalaryRange` i `CK_OfferSalaries_SalaryNormalizedRange` jak w `Offers`.
 - Przy każdym przetworzeniu oferty ETL usuwa jej stare stawki i wstawia nowe. Usunięcie oferty usuwa jej stawki (kaskada).
-- Kolumny `Salary*` w `Offers` zostają na czas przejścia API i frontendu na `OfferSalaries` (ETL wypełnia je jak w v4). Potem usuniemy je osobną migracją.
+- Kolumny `Salary*` w `Offers` zostają na czas przejścia API i frontendu na `OfferSalaries` (ETL wypełnia je jak w v4, od v7 poza Remote OK, opisanym wyżej). Potem usuniemy je osobną migracją.
+
+### Statystyki UoP i B2B (`dbo.vw_SalaryStatsByContract`)
+
+Widok z gotowymi statystykami wynagrodzeń do strony `/statystyki`, liczony z `OfferSalaries`. Tworzy go migracja `SalaryStatsByContract`.
+
+- Zawsze dwa wiersze: `EmploymentType = Permanent` (UoP) i `B2B`. Gdy nie ma stawek danego rodzaju, `OfferCount = 0`, a kwoty są `NULL`.
+- Kolumny: `OfferCount` (ile stawek weszło do statystyk), `LowerQuartileSalary` (25. percentyl), `MedianSalary`, `UpperQuartileSalary` (75. percentyl), `SalaryCurrency` (zawsze `PLN`). Kwoty w PLN miesięcznie, zaokrąglone do pełnych złotych.
+- Na każdą stawkę bierzemy środek widełek `(min + max) / 2` z kolumn `...Normalized`, a gdy jest tylko jedna granica, tę granicę (tak samo liczy obecna mediana w API). Percentyle liczy `PERCENTILE_CONT`, więc przy parzystej liczbie stawek mediana to średnia dwóch środkowych.
+- Nie wchodzą: Remote OK (`EmploymentType = NULL`), umowy zlecenie, staże i kwoty spoza 1000–200 000 zł/mies. (ETL zostawia je jako `NULL`). Oferta, która ma stawkę UoP i B2B, liczy się w obu wierszach.
+- Przykład odczytu: `SELECT EmploymentType, OfferCount, MedianSalary FROM dbo.vw_SalaryStatsByContract;`
 
 ### Pozostałe
 

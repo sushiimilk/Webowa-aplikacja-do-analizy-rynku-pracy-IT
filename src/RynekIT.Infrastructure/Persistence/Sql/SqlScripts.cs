@@ -15,8 +15,10 @@ internal static class SqlScripts
     public const string ProcessRawOffersV4 = "usp_ProcessRawOffers.v4.sql";
     public const string ProcessRawOffersV5 = "usp_ProcessRawOffers.v5.sql";
     public const string ProcessRawOffersV6 = "usp_ProcessRawOffers.v6.sql";
+    public const string ProcessRawOffersV7 = "usp_ProcessRawOffers.v7.sql";
     public const string MergeSkillAliases = "usp_MergeSkillAliases.sql";
     public const string MergeSkillAliasesV2 = "usp_MergeSkillAliases.v2.sql";
+    public const string SalaryStatsByContract = "vw_SalaryStatsByContract.sql";
 
     public static string Load(string fileName)
     {
