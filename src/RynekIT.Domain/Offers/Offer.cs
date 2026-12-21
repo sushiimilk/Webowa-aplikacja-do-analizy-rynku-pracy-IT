@@ -17,6 +17,7 @@ public class Offer
     public string? Description { get; set; }
     public string? Location { get; set; }
     public WorkMode? WorkMode { get; set; }
+    public Seniority? Seniority { get; set; }
 
     public decimal? SalaryMin { get; set; }
     public decimal? SalaryMax { get; set; }
