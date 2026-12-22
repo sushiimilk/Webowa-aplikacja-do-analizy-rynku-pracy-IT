@@ -97,4 +97,49 @@ public class SearchOffersHandlerTests
 
         Assert.Equal(SearchOffersQuery.MaxPageSize, result.PageSize);
     }
+
+    [Fact]
+    public async Task Items_ContainSalariesForEachContractType()
+    {
+        await using var db = TestDbContext.Create();
+        var offer = CreateOffer(new Company { Name = "DataForge" }, "Backend Developer", WorkMode.Remote, new DateTime(2026, 11, 1));
+        offer.Salaries.Add(new OfferSalary
+        {
+            EmploymentType = EmploymentType.Permanent,
+            SalaryMin = 15_000,
+            SalaryMax = 20_000,
+            SalaryCurrency = "PLN",
+            SalaryPeriod = SalaryPeriod.Month,
+        });
+        offer.Salaries.Add(new OfferSalary
+        {
+            EmploymentType = EmploymentType.B2B,
+            SalaryMin = 120,
+            SalaryMax = 150,
+            SalaryCurrency = "PLN",
+            SalaryPeriod = SalaryPeriod.Hour,
+        });
+        db.Offers.Add(offer);
+        await db.SaveChangesAsync();
+
+        var result = await new SearchOffersHandler(db).HandleAsync(new SearchOffersQuery(), CancellationToken.None);
+
+        var item = Assert.Single(result.Items);
+        Assert.Equal(
+            [
+                new OfferSalaryItem(EmploymentType.Permanent, 15_000, 20_000, "PLN", SalaryPeriod.Month),
+                new OfferSalaryItem(EmploymentType.B2B, 120, 150, "PLN", SalaryPeriod.Hour),
+            ],
+            item.Salaries);
+    }
+
+    [Fact]
+    public async Task OfferWithoutSalaries_HasEmptySalaryList()
+    {
+        await using var db = await CreateDbWithOffersAsync();
+
+        var result = await new SearchOffersHandler(db).HandleAsync(new SearchOffersQuery(), CancellationToken.None);
+
+        Assert.All(result.Items, o => Assert.Empty(o.Salaries));
+    }
 }

@@ -31,18 +31,7 @@ public sealed class SearchOffersHandler(IAppDbContext db)
             .ThenByDescending(o => o.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(o => new OfferListItem(
-                o.Id,
-                o.Title,
-                o.Company.Name,
-                o.Location,
-                o.WorkMode,
-                o.SalaryMin,
-                o.SalaryMax,
-                o.SalaryCurrency,
-                o.Source,
-                o.SourceUrl,
-                o.PublishedAt))
+            .Select(OfferListItem.FromOffer)
             .ToListAsync(cancellationToken);
 
         return new PagedResult<OfferListItem>(items, page, pageSize, totalCount);

@@ -1,17 +1,31 @@
 import { SourceLink } from '@/components/ui/SourceLink';
-import { formatNumber } from '@/lib/format';
 import { offerSourceLabel } from '@/lib/offer-sources';
 import type { OfferListItem } from '../types';
+import { employmentTypeLabels, formatSalaryAmount, sortSalaries } from '../utils/salary';
 import { workModeLabels } from '../utils/work-mode';
 import { FavoriteButton } from './FavoriteButton';
 
-function formatSalary(offer: OfferListItem): string {
-    if (offer.salaryMin === null && offer.salaryMax === null) return 'Wynagrodzenie nie podane';
+function OfferSalaries({ offer }: { offer: OfferListItem }) {
+    if (offer.salaries.length === 0) {
+        return <p className="offer-card__salary offer-card__salary--missing">Wynagrodzenie nie podane</p>;
+    }
 
-    const min = offer.salaryMin === null ? '?' : formatNumber(offer.salaryMin);
-    const max = offer.salaryMax === null ? '?' : formatNumber(offer.salaryMax);
+    return (
+        <ul className="offer-card__salaries">
+            {sortSalaries(offer.salaries).map((salary) => {
+                const amount = formatSalaryAmount(salary);
 
-    return `${min} – ${max} ${offer.salaryCurrency ?? ''}`.trim();
+                return (
+                    <li key={salary.employmentType ?? 'unknown'} className="offer-card__salary">
+                        {salary.employmentType && (
+                            <span className="contract-badge">{employmentTypeLabels[salary.employmentType]}</span>
+                        )}
+                        {amount ?? <span className="offer-card__salary--missing">wynagrodzenie nie podane</span>}
+                    </li>
+                );
+            })}
+        </ul>
+    );
 }
 
 type OfferCardProps = {
@@ -34,7 +48,7 @@ export function OfferCard({ offer, isFavorite = false, onToggleFavorite }: Offer
                 {onToggleFavorite && <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />}
             </div>
             <p className="offer-card__details">{details}</p>
-            <p className="offer-card__salary">{formatSalary(offer)}</p>
+            <OfferSalaries offer={offer} />
             <p className="offer-card__source">
                 <SourceLink label={offerSourceLabel(offer.source)} url={offer.sourceUrl} />
             </p>
