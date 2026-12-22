@@ -15,18 +15,8 @@ public sealed class GetFavoritesHandler(IAppDbContext db, ICurrentUser currentUs
             .Where(f => f.UserId == userId)
             .OrderByDescending(f => f.CreatedAt)
             .ThenByDescending(f => f.OfferId)
-            .Select(f => new OfferListItem(
-                f.Offer.Id,
-                f.Offer.Title,
-                f.Offer.Company.Name,
-                f.Offer.Location,
-                f.Offer.WorkMode,
-                f.Offer.SalaryMin,
-                f.Offer.SalaryMax,
-                f.Offer.SalaryCurrency,
-                f.Offer.Source,
-                f.Offer.SourceUrl,
-                f.Offer.PublishedAt))
+            .Select(f => f.Offer)
+            .Select(OfferListItem.FromOffer)
             .ToListAsync(cancellationToken);
     }
 }
