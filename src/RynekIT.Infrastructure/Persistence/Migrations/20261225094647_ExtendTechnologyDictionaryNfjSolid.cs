@@ -55,7 +55,7 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
     ('sap s/4hana', 'sap'), ('sap ecc', 'sap'), ('sap hcm', 'sap'), ('sap sd', 'sap'), ('sap mm', 'sap'),
     ('sap basis', 'sap'), ('sap btp', 'sap'), ('sap ariba', 'sap'), ('sapui5', 'sap'),
     ('aws s3', 'aws'), ('aws lambda', 'aws'), ('android sdk', 'android'), ('fabric', 'microsoft fabric'),
-    ('php 7 i 8+', 'php')";
+    ('php 7 i 8+', 'php'), ('ad', 'active directory')";
 
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

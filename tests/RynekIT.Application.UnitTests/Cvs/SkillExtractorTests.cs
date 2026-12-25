@@ -23,6 +23,8 @@ public class SkillExtractorTests
         ["rest api"] = "rest api",
         ["pl/sql"] = "pl/sql",
         ["pl sql"] = "pl/sql",
+        ["active directory"] = "active directory",
+        ["ad"] = "active directory",
     };
 
     private static IReadOnlySet<string> Extract(string text) => SkillExtractor.Extract(text, Dictionary);
@@ -93,6 +95,15 @@ public class SkillExtractorTests
     public void C_RequiresCapitalLetter(string text, bool expected)
     {
         Assert.Equal(expected, Extract(text).Contains("c"));
+    }
+
+    [Theory]
+    [InlineData("Windows Server, AD, DNS", true)]
+    [InlineData("Administracja Active Directory", true)]
+    [InlineData("Raporty ad hoc", false)]
+    public void Ad_RequiresUppercaseOrFullName(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("active directory"));
     }
 
     [Fact]
