@@ -19,6 +19,10 @@ public class SkillExtractorTests
         ["go"] = "go",
         ["golang"] = "go",
         ["c"] = "c",
+        ["rest"] = "rest api",
+        ["rest api"] = "rest api",
+        ["pl/sql"] = "pl/sql",
+        ["pl sql"] = "pl/sql",
     };
 
     private static IReadOnlySet<string> Extract(string text) => SkillExtractor.Extract(text, Dictionary);
@@ -57,6 +61,21 @@ public class SkillExtractorTests
     public void IgnoresTrailingPunctuation()
     {
         Assert.Equal(["java", "python"], Extract("Znam Java. Uczę się (Python).").Order());
+    }
+
+    [Theory]
+    [InlineData("SOAP, REST, GraphQL", true)]
+    [InlineData("Integracje przez Rest API", true)]
+    [InlineData("I worked with the rest of the team", false)]
+    public void Rest_RequiresUppercaseOrFullName(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("rest api"));
+    }
+
+    [Fact]
+    public void RecognizesNameWithSlashThroughAlias()
+    {
+        Assert.Equal(["pl/sql", "sql"], Extract("Procedury w PL/SQL").Order());
     }
 
     [Theory]

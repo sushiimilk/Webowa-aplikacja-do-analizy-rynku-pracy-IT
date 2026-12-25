@@ -8,6 +8,7 @@ public static partial class SkillExtractor
     {
         ["go"] = "Go",
         ["c"] = "C",
+        ["rest"] = "REST",
     };
 
     public static IReadOnlySet<string> Extract(string text, IReadOnlyDictionary<string, string> dictionary)
