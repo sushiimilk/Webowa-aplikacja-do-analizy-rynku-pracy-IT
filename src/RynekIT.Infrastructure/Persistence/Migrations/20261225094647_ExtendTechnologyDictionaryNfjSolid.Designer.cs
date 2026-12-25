@@ -230,6 +230,10 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<string>("Seniority")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Source")
                         .IsRequired()
                         .HasMaxLength(50)
