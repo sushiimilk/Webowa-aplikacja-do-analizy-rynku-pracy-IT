@@ -18,6 +18,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SkillAlias> SkillAliases => Set<SkillAlias>();
     public DbSet<OfferSkill> OfferSkills => Set<OfferSkill>();
     public DbSet<OfferSalary> OfferSalaries => Set<OfferSalary>();
+    public DbSet<SalaryStatsByContract> SalaryStatsByContract => Set<SalaryStatsByContract>();
     public DbSet<FavoriteOffer> FavoriteOffers => Set<FavoriteOffer>();
     public DbSet<Cv> Cvs => Set<Cv>();
     public DbSet<CvSkill> CvSkills => Set<CvSkill>();

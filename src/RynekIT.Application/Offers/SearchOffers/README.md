@@ -6,7 +6,8 @@ Wzorcowy przykład, jak wygląda przypadek użycia w tym projekcie.
 |---|---|
 | `SearchOffersQuery.cs` | **Wejście.** Parametry od użytkownika: fraza, tryb pracy, numer i rozmiar strony |
 | `SearchOffersHandler.cs` | **Logika.** Buduje zapytanie do bazy, filtruje, sortuje (najnowsze pierwsze), dzieli na strony |
-| `OfferListItem.cs` | **Wyjście.** Dane jednej oferty na liście – tylko to, czego potrzebuje frontend |
+| `OfferListItem.cs` | **Wyjście.** Dane jednej oferty na liście – tylko to, czego potrzebuje frontend. `FromOffer` to wspólna projekcja, używana też przez ulubione |
+| `OfferSalaryItem.cs` | Jedna stawka oferty z `OfferSalaries`: typ umowy, widełki, waluta i okres (godzina, miesiąc, rok) |
 
 Przepływ:
 
@@ -21,6 +22,8 @@ PagedResult<OfferListItem>  →  JSON do przeglądarki
 ```
 
 Dlaczego osobny `OfferListItem`, a nie po prostu `Offer`? Bo encja ma pola, których frontend nie potrzebuje (np. pełny opis, dane techniczne). Zwracamy tylko to, co trzeba.
+
+`Salaries` to lista stawek, po jednej na typ umowy (UoP, B2B, zlecenie, staż). Pusta lista oznacza ofertę bez wynagrodzenia. Typ `null` mają oferty Remote OK, które nie podają rodzaju umowy. Kwoty są takie jak w ogłoszeniu, bez przeliczania.
 
 `Source` (np. `remoteok`, `solidjobs`, `nofluffjobs`) i `SourceUrl` są zawsze w odpowiedzi, bo warunki źródeł wymagają przy każdej wyświetlanej ofercie nazwy źródła i linku do oryginału (`scraper/src/rynekit_scraper/sources/README.md`, „Warunki źródeł”).
 
