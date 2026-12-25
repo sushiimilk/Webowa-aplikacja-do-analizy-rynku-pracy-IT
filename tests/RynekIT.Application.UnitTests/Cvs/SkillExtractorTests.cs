@@ -19,6 +19,12 @@ public class SkillExtractorTests
         ["go"] = "go",
         ["golang"] = "go",
         ["c"] = "c",
+        ["rest"] = "rest api",
+        ["rest api"] = "rest api",
+        ["pl/sql"] = "pl/sql",
+        ["pl sql"] = "pl/sql",
+        ["active directory"] = "active directory",
+        ["ad"] = "active directory",
     };
 
     private static IReadOnlySet<string> Extract(string text) => SkillExtractor.Extract(text, Dictionary);
@@ -60,6 +66,21 @@ public class SkillExtractorTests
     }
 
     [Theory]
+    [InlineData("SOAP, REST, GraphQL", true)]
+    [InlineData("Integracje przez Rest API", true)]
+    [InlineData("I worked with the rest of the team", false)]
+    public void Rest_RequiresUppercaseOrFullName(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("rest api"));
+    }
+
+    [Fact]
+    public void RecognizesNameWithSlashThroughAlias()
+    {
+        Assert.Equal(["pl/sql", "sql"], Extract("Procedury w PL/SQL").Order());
+    }
+
+    [Theory]
     [InlineData("Projekt w Go", true)]
     [InlineData("Projekt w golang", true)]
     [InlineData("Zrobiłem go sam, go-to osoba", false)]
@@ -74,6 +95,15 @@ public class SkillExtractorTests
     public void C_RequiresCapitalLetter(string text, bool expected)
     {
         Assert.Equal(expected, Extract(text).Contains("c"));
+    }
+
+    [Theory]
+    [InlineData("Windows Server, AD, DNS", true)]
+    [InlineData("Administracja Active Directory", true)]
+    [InlineData("Raporty ad hoc", false)]
+    public void Ad_RequiresUppercaseOrFullName(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("active directory"));
     }
 
     [Fact]

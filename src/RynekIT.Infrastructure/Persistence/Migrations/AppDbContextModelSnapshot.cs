@@ -17,7 +17,7 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -337,6 +337,39 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
                     b.HasIndex("SkillId");
 
                     b.ToTable("OfferSkills");
+                });
+
+            modelBuilder.Entity("RynekIT.Domain.Offers.SalaryStatsByContract", b =>
+                {
+                    b.Property<string>("EmploymentType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal?>("LowerQuartileSalary")
+                        .HasPrecision(12)
+                        .HasColumnType("decimal(12,0)");
+
+                    b.Property<decimal?>("MedianSalary")
+                        .HasPrecision(12)
+                        .HasColumnType("decimal(12,0)");
+
+                    b.Property<int>("OfferCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SalaryCurrency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("nchar(3)")
+                        .IsFixedLength();
+
+                    b.Property<decimal?>("UpperQuartileSalary")
+                        .HasPrecision(12)
+                        .HasColumnType("decimal(12,0)");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("vw_SalaryStatsByContract", "dbo");
                 });
 
             modelBuilder.Entity("RynekIT.Domain.Skills.Skill", b =>

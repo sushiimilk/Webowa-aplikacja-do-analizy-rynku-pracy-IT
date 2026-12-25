@@ -20,7 +20,7 @@ Analiza jest jednorazowa: CV nie jest zapisywane w bazie (tabela `Cvs` wymaga za
 - Słownik to skille z kategorią `Technology` i ich aliasy (np. `node.js` → `node`). Te same nazwy zapisuje ETL ofert, więc dopasowanie po nazwie działa dla CV i ofert jednakowo.
 - Tekst jest dzielony na słowa z zachowaniem znaków `. # + -`, żeby rozpoznać `c#`, `c++`, `.net`, `node.js`. Kropka i myślnik na końcu słowa są obcinane (koniec zdania).
 - Porównanie bez rozróżniania wielkości liter, tylko całe słowa (`java` nie zalicza się w `javascript`), także wyrażenia kilkuwyrazowe (`power bi`).
-- `go` i `c` to też zwykłe słowa („zrobiłem go”, „w c”), więc rozpoznajemy je tylko zapisane dokładnie jako `Go` i `C`. `golang` działa zawsze, bo to alias.
+- `go`, `c`, `rest` i `ad` to też zwykłe słowa („zrobiłem go”, „w c”, „the rest of”, „ad hoc”), więc rozpoznajemy je tylko zapisane dokładnie jako `Go`, `C`, `REST` i `AD`. `golang` działa zawsze, bo to alias.
 
 ## Dopasowanie do ofert
 
