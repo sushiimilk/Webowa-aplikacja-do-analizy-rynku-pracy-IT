@@ -12,7 +12,8 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
     /// i nie wchodzily do statystyk ani do analizy CV.
     /// Technology = konkretny jezyk, framework, baza, platforma lub narzedzie techniczne. W Other zostaja
     /// praktyki i metodyki (ci/cd, agile, etl), notacje (uml, bpmn), narzedzia do organizacji pracy
-    /// (jira, confluence) i kompetencje miekkie.
+    /// (jira, confluence) i kompetencje miekkie. Wyjatek: siem, owasp i iam to nie pojedyncze narzedzia,
+    /// ale bez nich oferty z cyberbezpieczenstwa prawie nie mialyby technologii.
     /// Scalenie duplikatow (np. 'oracle db' -> 'oracle') jest nieodwracalne: Down() nie przywroci
     /// usunietych skilli ani ich pierwotnych powiazan z ofertami i CV.
     /// </remarks>
@@ -36,7 +37,8 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
     ('sap'), ('abap'), ('salesforce'), ('apex'), ('servicenow'), ('sharepoint'), ('mulesoft'),
     ('power platform'), ('power automate'), ('power apps'), ('figma'),
     ('jpa'), ('spring cloud'), ('sqlalchemy'), ('hive'), ('firebase'), ('camunda'), ('uipath'), ('vba'),
-    ('soapui'), ('xray'), ('cisco'), ('sccm'), ('intune'), ('cyberark'), ('symfonia')";
+    ('soapui'), ('xray'), ('cisco'), ('sccm'), ('intune'), ('cyberark'), ('symfonia'),
+    ('openapi'), ('google analytics'), ('entra id'), ('siem'), ('owasp'), ('iam'), ('wireshark')";
 
         /// <summary>Warianty zapisu z ofert i z CV. Jedyne zrodlo listy dla Up i Down.</summary>
         private const string Aliases = @"
@@ -55,7 +57,10 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
     ('sap s/4hana', 'sap'), ('sap ecc', 'sap'), ('sap hcm', 'sap'), ('sap sd', 'sap'), ('sap mm', 'sap'),
     ('sap basis', 'sap'), ('sap btp', 'sap'), ('sap ariba', 'sap'), ('sapui5', 'sap'),
     ('aws s3', 'aws'), ('aws lambda', 'aws'), ('android sdk', 'android'), ('fabric', 'microsoft fabric'),
-    ('php 7 i 8+', 'php'), ('ad', 'active directory')";
+    ('php 7 i 8+', 'php'), ('ad', 'active directory'),
+    ('cisco datacenter', 'cisco'), ('x-ray', 'xray'), ('aks', 'kubernetes'), ('aws eks', 'kubernetes'),
+    ('rhel', 'linux'), ('red hat', 'linux'), ('debian', 'linux'), ('swagger', 'openapi'),
+    ('ga4', 'google analytics'), ('azure ad', 'entra id'), ('azure active directory', 'entra id')";
 
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
