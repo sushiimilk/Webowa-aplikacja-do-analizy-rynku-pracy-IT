@@ -34,7 +34,9 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
     ('selenium'), ('playwright'), ('cypress'), ('appium'), ('postman'), ('jmeter'), ('cucumber'),
     ('robot framework'), ('junit'), ('pytest'),
     ('sap'), ('abap'), ('salesforce'), ('apex'), ('servicenow'), ('sharepoint'), ('mulesoft'),
-    ('power platform'), ('power automate'), ('power apps'), ('figma')";
+    ('power platform'), ('power automate'), ('power apps'), ('figma'),
+    ('jpa'), ('spring cloud'), ('sqlalchemy'), ('hive'), ('firebase'), ('camunda'), ('uipath'), ('vba'),
+    ('soapui'), ('xray'), ('cisco'), ('sccm'), ('intune'), ('cyberark'), ('symfonia')";
 
         /// <summary>Warianty zapisu z ofert i z CV. Jedyne zrodlo listy dla Up i Down.</summary>
         private const string Aliases = @"
@@ -49,7 +51,11 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
     ('apache kafka', 'kafka'), ('apache spark', 'spark'), ('apache airflow', 'airflow'),
     ('azure databricks', 'databricks'), ('google bigquery', 'bigquery'), ('ms fabric', 'microsoft fabric'),
     ('azure cloud', 'azure'), ('ms excel', 'excel'), ('ms power bi', 'power bi'), ('microsoft power bi', 'power bi'),
-    ('ms sharepoint', 'sharepoint'), ('argo cd', 'argocd'), ('html/css', 'html')";
+    ('ms sharepoint', 'sharepoint'), ('argo cd', 'argocd'), ('html/css', 'html'),
+    ('sap s/4hana', 'sap'), ('sap ecc', 'sap'), ('sap hcm', 'sap'), ('sap sd', 'sap'), ('sap mm', 'sap'),
+    ('sap basis', 'sap'), ('sap btp', 'sap'), ('sap ariba', 'sap'), ('sapui5', 'sap'),
+    ('aws s3', 'aws'), ('aws lambda', 'aws'), ('android sdk', 'android'), ('fabric', 'microsoft fabric'),
+    ('php 7 i 8+', 'php')";
 
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
