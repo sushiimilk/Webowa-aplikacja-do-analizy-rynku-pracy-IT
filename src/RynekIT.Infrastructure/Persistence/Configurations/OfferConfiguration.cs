@@ -23,6 +23,7 @@ internal sealed class OfferConfiguration : IEntityTypeConfiguration<Offer>
         builder.Property(x => x.Location).HasMaxLength(200);
 
         builder.Property(x => x.WorkMode).HasConversion<string>().HasMaxLength(20);
+        builder.Property(x => x.Seniority).HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.SalaryPeriod).HasConversion<string>().HasMaxLength(10);
 
         builder.Property(x => x.SalaryCurrency).HasMaxLength(3).IsFixedLength();

@@ -1,6 +1,6 @@
 # Schemat bazy danych RynekIT
 
-Diagram aktualny dla migracji `AddOfferSalaries` (`SalaryStatsByContract` dodaje tylko widok i ETL v7). Tabele ASP.NET Core Identity pominięte, poza `AspNetUsers`.
+Diagram aktualny dla migracji `AddOfferSeniorityEtlV8`. Tabele ASP.NET Core Identity pominięte, poza `AspNetUsers`.
 
 ```mermaid
 erDiagram
@@ -30,6 +30,7 @@ erDiagram
         nvarchar Description "NULL"
         nvarchar Location "NULL"
         nvarchar WorkMode "Remote / Hybrid / Onsite, NULL"
+        nvarchar Seniority "Intern / Junior / Mid / Senior / Lead, NULL"
         decimal SalaryMin "NULL = brak widełek"
         decimal SalaryMax "NULL = brak widełek"
         nchar SalaryCurrency "ISO 4217, NULL"
@@ -132,11 +133,26 @@ erDiagram
   - SOLID.Jobs: `salary` i `secondarySalary`, do dwóch wierszy na ofertę (`UoP` → `Permanent`, `B2B` → `B2B`, `UZ` → `Mandate`, `Staż` → `Internship`). Gdy oba pola mają ten sam rodzaj umowy, bierzemy `salary`. Stawek `UoD` (umowa o dzieło) nie zapisujemy, bo enum nie ma takiego rodzaju.
   - No Fluff Jobs: jedna stawka z `salary.type` (`permanent` → `Permanent`, `b2b` → `B2B`, `zlecenie` → `Mandate`, `intern` → `Internship`). Stawek dziennych (`Day`) i innych typów nadal nie zapisujemy, więc `NULL` zawsze oznacza Remote OK.
   - Remote OK: jedna stawka z `EmploymentType = NULL`.
+- Stawka bez kwot (od ETL v8, tylko No Fluff Jobs): gdy oferta ukrywa pensję (`salary.disclosedAt` inne niż `VISIBLE`), zapisujemy wiersz z samym `EmploymentType`, a kwoty, waluta i okres są `NULL`. Znamy więc rodzaj umowy, choć nie znamy kwoty. Do mediany i kwartyli takie wiersze nie wchodzą. Oferta z jawną stawką dzienną (`Day`) nadal nie ma wiersza.
 - `...Normalized` (PLN miesięcznie, te same kursy, okresy i zakres 1000–200 000 zł co wyżej) liczymy **dla każdego rodzaju umowy**. Statystyki porównują stawki tylko w obrębie jednego rodzaju (np. mediana UoP osobno, mediana B2B osobno).
 - Unikalny indeks (`OfferId`, `EmploymentType`) z filtrem `EmploymentType IS NOT NULL`: najwyżej jedna stawka danego rodzaju na ofertę.
 - Check constraints `CK_OfferSalaries_SalaryRange` i `CK_OfferSalaries_SalaryNormalizedRange` jak w `Offers`.
 - Przy każdym przetworzeniu oferty ETL usuwa jej stare stawki i wstawia nowe. Usunięcie oferty usuwa jej stawki (kaskada).
 - Kolumny `Salary*` w `Offers` zostają na czas przejścia API i frontendu na `OfferSalaries` (ETL wypełnia je jak w v4, od v7 poza Remote OK, opisanym wyżej). Potem usuniemy je osobną migracją.
+
+### Poziom stanowiska (`Offers.Seniority`, od ETL v8)
+
+Enum zapisany jako tekst. `NULL` = źródło nie podaje poziomu (Remote OK) albo podało wartość spoza tabeli.
+
+| `Seniority` | No Fluff Jobs (`seniority`, pierwsza wartość) | SOLID.Jobs (`experienceLevel`) |
+|---|---|---|
+| `Intern` | `Trainee` | `Intern` |
+| `Junior` | `Junior` | `Junior` |
+| `Mid` | `Mid` | `Regular` |
+| `Senior` | `Senior` | `Senior` |
+| `Lead` | `Expert`, `Lead`, `Head` | brak |
+
+Migracja `AddOfferSeniorityEtlV8` zeruje `ProcessedAt` ofert No Fluff Jobs i SOLID.Jobs, więc poziomy pojawią się dopiero po uruchomieniu ETL (`EXEC stg.usp_ProcessRawOffers`).
 
 ### Statystyki UoP i B2B (`dbo.vw_SalaryStatsByContract`)
 
