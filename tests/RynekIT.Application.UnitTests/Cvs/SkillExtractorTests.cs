@@ -19,6 +19,16 @@ public class SkillExtractorTests
         ["go"] = "go",
         ["golang"] = "go",
         ["c"] = "c",
+        ["rest"] = "rest api",
+        ["rest api"] = "rest api",
+        ["pl/sql"] = "pl/sql",
+        ["pl sql"] = "pl/sql",
+        ["active directory"] = "active directory",
+        ["ad"] = "active directory",
+        ["azure"] = "azure",
+        ["entra id"] = "entra id",
+        ["azure ad"] = "entra id",
+        ["azure active directory"] = "entra id",
     };
 
     private static IReadOnlySet<string> Extract(string text) => SkillExtractor.Extract(text, Dictionary);
@@ -60,6 +70,21 @@ public class SkillExtractorTests
     }
 
     [Theory]
+    [InlineData("SOAP, REST, GraphQL", true)]
+    [InlineData("Integracje przez Rest API", true)]
+    [InlineData("I worked with the rest of the team", false)]
+    public void Rest_RequiresUppercaseOrFullName(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("rest api"));
+    }
+
+    [Fact]
+    public void RecognizesNameWithSlashThroughAlias()
+    {
+        Assert.Equal(["pl/sql", "sql"], Extract("Procedury w PL/SQL").Order());
+    }
+
+    [Theory]
     [InlineData("Projekt w Go", true)]
     [InlineData("Projekt w golang", true)]
     [InlineData("Zrobiłem go sam, go-to osoba", false)]
@@ -74,6 +99,28 @@ public class SkillExtractorTests
     public void C_RequiresCapitalLetter(string text, bool expected)
     {
         Assert.Equal(expected, Extract(text).Contains("c"));
+    }
+
+    [Theory]
+    [InlineData("Windows Server, AD, DNS", true)]
+    [InlineData("Administracja Active Directory", true)]
+    [InlineData("Raporty ad hoc", false)]
+    public void Ad_RequiresUppercaseOrFullName(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("active directory"));
+    }
+
+    [Theory]
+    [InlineData("Logowanie przez Azure AD", false)]
+    [InlineData("Logowanie przez Azure Active Directory", false)]
+    [InlineData("Azure AD oraz lokalne AD", true)]
+    public void AzureAd_IsEntraId_NotActiveDirectory(string text, bool hasActiveDirectory)
+    {
+        var skills = Extract(text);
+
+        Assert.Contains("azure", skills);
+        Assert.Contains("entra id", skills);
+        Assert.Equal(hasActiveDirectory, skills.Contains("active directory"));
     }
 
     [Fact]

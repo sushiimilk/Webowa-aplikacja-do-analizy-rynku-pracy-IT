@@ -179,6 +179,7 @@ Widok z gotowymi statystykami wynagrodzeń do strony `/statystyki`, liczony z `O
 - Migracja `AddSkillCategoryAndAliases` zakłada słownik znanych skilli z kategoriami. Tagi spoza słownika dostają kategorię `Other`.
 - Migracja `ExtendTechnologyDictionary` dopisuje kolejne technologie (np. `java`, `c#`, `aws`) i aliasy (np. `c sharp` → `c#`, `dot net` → `.net`).
 - Migracja `CleanupSkillDictionary` zmienia nazwy `cloud` → `cloud technologies` i `golang` → `go` (stare nazwy zostają aliasami) oraz przestawia `api` i `microsoft` na `Other`.
+- Migracja `ExtendTechnologyDictionaryNfjSolid` dopisuje technologie z No Fluff Jobs i SOLID.Jobs (np. `spring boot`, `kafka`, `databricks`) i aliasy (np. `rest` → `rest api`, `oracle db` → `oracle`). W `Other` zostają praktyki i metodyki (`ci/cd`, `agile`), notacje (`uml`, `bpmn`), narzędzia do organizacji pracy (`jira`, `confluence`) i kompetencje miękkie.
 - Statystyki (a docelowo też analiza CV) liczą tylko skille z kategorią `Technology`, bo w `Other` trafiają głównie branże i inne tagi (np. `digital nomad`, `medical`). Technologię, której brakuje w statystykach, dopisujemy do słownika nową migracją z kategorią `Technology` (wzór: `ExtendTechnologyDictionary`).
 - `SkillAliases` mapuje wariant zapisu (np. `node.js`, `nodejs`, `k8s`) na skill docelowy (`node`, `kubernetes`). `Alias` jest unikalny, a usunięcie skilla usuwa jego aliasy.
 - Nazwy skilli i aliasów zapisujemy małymi literami, bez spacji na początku i końcu, maksymalnie 100 znaków (tak samo normalizuje je ETL).
