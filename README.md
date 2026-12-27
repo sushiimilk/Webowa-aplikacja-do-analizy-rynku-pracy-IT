@@ -23,6 +23,8 @@ Projekt inżynierski: aplikacja webowa, która pobiera oferty pracy IT z wybrany
 │   └── scraper/                   pobieranie ofert (Python)
 ├── tests/
 │   ├── RynekIT.Application.UnitTests/
+│   ├── RynekIT.Api.IntegrationTests/             API przez HTTP
+│   ├── RynekIT.Infrastructure.IntegrationTests/  ETL na SQL Serverze (wymaga Dockera)
 │   └── RynekIT.ArchitectureTests/ pilnuje zasad Clean Architecture
 ├── docs/                          schemat bazy, decyzje architektoniczne (ADR)
 ├── .github/                       CI i szablon Pull Requesta
@@ -82,7 +84,7 @@ Albo F5 w Visual Studio (projekt startowy: `RynekIT.Api`). Backend sam uruchamia
 ### 3. Testy
 
 ```bash
-dotnet test                                     # backend
+dotnet test                                     # backend (testy ETL wymagają włączonego Dockera)
 cd src/web && npm run lint && npm run build     # frontend
 cd src/scraper && pytest && ruff check .        # scraper
 ```
