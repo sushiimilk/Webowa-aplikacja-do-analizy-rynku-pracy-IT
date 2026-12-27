@@ -25,6 +25,10 @@ public class SkillExtractorTests
         ["pl sql"] = "pl/sql",
         ["active directory"] = "active directory",
         ["ad"] = "active directory",
+        ["azure"] = "azure",
+        ["entra id"] = "entra id",
+        ["azure ad"] = "entra id",
+        ["azure active directory"] = "entra id",
     };
 
     private static IReadOnlySet<string> Extract(string text) => SkillExtractor.Extract(text, Dictionary);
@@ -104,6 +108,19 @@ public class SkillExtractorTests
     public void Ad_RequiresUppercaseOrFullName(string text, bool expected)
     {
         Assert.Equal(expected, Extract(text).Contains("active directory"));
+    }
+
+    [Theory]
+    [InlineData("Logowanie przez Azure AD", false)]
+    [InlineData("Logowanie przez Azure Active Directory", false)]
+    [InlineData("Azure AD oraz lokalne AD", true)]
+    public void AzureAd_IsEntraId_NotActiveDirectory(string text, bool hasActiveDirectory)
+    {
+        var skills = Extract(text);
+
+        Assert.Contains("azure", skills);
+        Assert.Contains("entra id", skills);
+        Assert.Equal(hasActiveDirectory, skills.Contains("active directory"));
     }
 
     [Fact]

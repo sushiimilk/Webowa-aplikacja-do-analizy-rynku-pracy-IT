@@ -22,7 +22,7 @@ public static partial class SkillExtractor
 
         var maxWords = dictionary.Keys.Max(key => key.Split(' ').Length);
         var tokens = Tokens()
-            .Matches(text)
+            .Matches(AzureAd().Replace(text, "Azure Entra ID"))
             .Select(match => match.Value.Trim('-').TrimEnd('.'))
             .Where(token => token.Length > 0)
             .ToList();
@@ -53,4 +53,7 @@ public static partial class SkillExtractor
 
     [GeneratedRegex(@"[\p{L}\p{N}#+.\-]+")]
     private static partial Regex Tokens();
+
+    [GeneratedRegex(@"\bAzure\s+(AD|Active\s+Directory)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex AzureAd();
 }
