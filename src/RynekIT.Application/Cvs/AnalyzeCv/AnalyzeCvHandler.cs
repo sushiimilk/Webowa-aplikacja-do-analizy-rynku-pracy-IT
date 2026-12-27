@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RynekIT.Application.Abstractions;
+using RynekIT.Domain.Offers;
 using RynekIT.Domain.Skills;
 
 namespace RynekIT.Application.Cvs.AnalyzeCv;
@@ -32,22 +33,38 @@ public sealed class AnalyzeCvHandler(IAppDbContext db, ICvTextReader textReader)
         var cvSkillIds = technologies.Where(s => cvSkills.Contains(s.Name)).Select(s => s.Id).ToList();
         var skills = cvSkills.Order().ToList();
 
-        if (cvSkillIds.Count == 0)
+        if (SkillOverlap.CountIndependent(skills) < AnalyzeCvCommand.MinCommonSkills)
         {
-            return new CvAnalysis(skills, []);
+            return new CvAnalysis(skills, false, []);
         }
 
-        var matchingOfferIds = db.OfferSkills
-            .Where(os => cvSkillIds.Contains(os.SkillId))
-            .Select(os => os.OfferId);
+        var candidates = db.Offers
+            .AsNoTracking()
+            .Where(o => o.OfferSkills.Count(os => cvSkillIds.Contains(os.SkillId)) >= AnalyzeCvCommand.MinCommonSkills);
 
+        if (command.Level is { } level)
+        {
+            var levels = Enum.GetValues<Seniority>()
+                .Where(s => Math.Abs((int)s - (int)level) <= 1)
+                .Select(s => (Seniority?)s)
+                .ToList();
+
+            candidates = candidates.Where(o => o.Seniority == null || levels.Contains(o.Seniority));
+        }
+
+        var offers = await candidates
+            .Select(o => new { o.Id, o.Title, Company = o.Company.Name, o.Source, o.SourceUrl, o.Seniority })
+            .ToDictionaryAsync(o => o.Id, cancellationToken);
+
+        var candidateIds = candidates.Select(o => o.Id);
         var offerSkills = await db.OfferSkills
             .AsNoTracking()
-            .Where(os => os.Skill.Category == SkillCategory.Technology && matchingOfferIds.Contains(os.OfferId))
+            .Where(os => os.Skill.Category == SkillCategory.Technology && candidateIds.Contains(os.OfferId))
             .Select(os => new { os.OfferId, os.Skill.Name })
             .ToListAsync(cancellationToken);
 
-        var ranked = offerSkills
+        var matches = offerSkills
+            .Where(os => offers.ContainsKey(os.OfferId))
             .GroupBy(os => os.OfferId)
             .Select(g =>
             {
@@ -59,30 +76,27 @@ public sealed class AnalyzeCvHandler(IAppDbContext db, ICvTextReader textReader)
                 var score = 2 * offerCoverage * cvCoverage / (offerCoverage + cvCoverage);
                 var percent = (int)Math.Round(100 * offerCoverage, MidpointRounding.AwayFromZero);
 
-                return new { OfferId = g.Key, Score = score, Percent = percent, Matched = matched, Missing = missing };
+                return new { Offer = offers[g.Key], Score = score, Percent = percent, Matched = matched, Missing = missing };
             })
+            .Where(r => SkillOverlap.CountIndependent(r.Matched) >= AnalyzeCvCommand.MinCommonSkills)
             .OrderByDescending(r => r.Score)
             .ThenByDescending(r => r.Percent)
             .ThenByDescending(r => r.Matched.Count)
-            .ThenByDescending(r => r.OfferId)
+            .ThenByDescending(r => r.Offer.Id)
+            .DistinctBy(r => (r.Offer.Company, r.Offer.Title.Trim().ToUpperInvariant(), r.Offer.Seniority))
             .Take(AnalyzeCvCommand.MaxMatches)
+            .Select(r => new CvOfferMatch(
+                r.Offer.Id,
+                r.Offer.Title,
+                r.Offer.Company,
+                r.Offer.Source,
+                r.Offer.SourceUrl,
+                r.Offer.Seniority,
+                r.Percent,
+                r.Matched,
+                r.Missing))
             .ToList();
 
-        var rankedIds = ranked.Select(r => r.OfferId).ToList();
-        var offers = await db.Offers
-            .AsNoTracking()
-            .Where(o => rankedIds.Contains(o.Id))
-            .Select(o => new { o.Id, o.Title, Company = o.Company.Name, o.Source, o.SourceUrl })
-            .ToDictionaryAsync(o => o.Id, cancellationToken);
-
-        var matches = ranked
-            .Select(r =>
-            {
-                var offer = offers[r.OfferId];
-                return new CvOfferMatch(offer.Id, offer.Title, offer.Company, offer.Source, offer.SourceUrl, r.Percent, r.Matched, r.Missing);
-            })
-            .ToList();
-
-        return new CvAnalysis(skills, matches);
+        return new CvAnalysis(skills, true, matches);
     }
 }

@@ -6,7 +6,7 @@ Folder nazywa się `Cvs`, a nie `Cv`, bo przestrzeń nazw `RynekIT.Application.C
 |---|---|---|
 | `AnalyzeCv/` | Rozpoznaje technologie w CV i zwraca najlepiej dopasowane oferty | `POST /api/cv/analyze` |
 
-Analiza jest jednorazowa: CV nie jest zapisywane w bazie (tabela `Cvs` wymaga zalogowanego użytkownika, a logowania jeszcze nie ma).
+Analiza jest jednorazowa: CV nie jest zapisywane w bazie (tabela `Cvs` jest przygotowana na później, dziś nic do niej nie zapisuje).
 
 ## Przepływ
 
@@ -20,11 +20,13 @@ Analiza jest jednorazowa: CV nie jest zapisywane w bazie (tabela `Cvs` wymaga za
 - Słownik to skille z kategorią `Technology` i ich aliasy (np. `node.js` → `node`). Te same nazwy zapisuje ETL ofert, więc dopasowanie po nazwie działa dla CV i ofert jednakowo.
 - Tekst jest dzielony na słowa z zachowaniem znaków `. # + -`, żeby rozpoznać `c#`, `c++`, `.net`, `node.js`. Kropka i myślnik na końcu słowa są obcinane (koniec zdania).
 - Porównanie bez rozróżniania wielkości liter, tylko całe słowa (`java` nie zalicza się w `javascript`), także wyrażenia kilkuwyrazowe (`power bi`).
-- `go`, `c`, `rest` i `ad` to też zwykłe słowa („zrobiłem go”, „w c”, „the rest of”, „ad hoc”), więc rozpoznajemy je tylko zapisane dokładnie jako `Go`, `C`, `REST` i `AD`. `golang` działa zawsze, bo to alias. „Azure AD” i „Azure Active Directory” to `entra id`, a nie `active directory`.
+- `go`, `c`, `rest` i `ad` mają też inne znaczenia („zrobiłem go”, „w c”, „the rest of”, „ad hoc”), więc rozpoznajemy je tylko zapisane dokładnie jako `Go`, `C`, `REST` i `AD`. `SWIFT` wielkimi literami to przelewy bankowe, więc pomijamy tylko ten zapis. `golang` działa zawsze, bo to alias. „Azure AD” i „Azure Active Directory” to `entra id`, a nie `active directory`.
 
 ## Dopasowanie do ofert
 
-- Bierzemy oferty, które mają co najmniej jedną technologię z CV.
+- Bierzemy oferty, które mają co najmniej 2 technologie z CV (`MinCommonSkills`). Przy jednej wspólnej technologii wynik nic nie mówi: sam Excel dawałby 100% do każdej oferty, która wymaga tylko Excela. Oferty z jedną technologią nie pojawiają się więc w wynikach. Nazwa zawarta w dłuższej (`spring` w `spring boot`, `sql` w `sql server`) nie liczy się do progu osobno (`SkillOverlap`). Gdy samo CV nie osiąga progu, odpowiedź ma `hasEnoughSkills = false`.
+- `level` (opcjonalny, wybierany w formularzu) ukrywa oferty odległe o więcej niż jeden poziom, np. junior widzi staże, Junior i Mid. Oferty bez poziomu (Remote OK) zostają. Poziomu nie zgadujemy z tekstu CV, bo senior też ma w nim wcześniejsze stanowiska juniorskie.
+- Tę samą ofertę (firma + tytuł + poziom, bez względu na wielkość liter w tytule) pokazujemy raz, z najlepszym wynikiem. Firmy wystawiają ją osobno dla każdego miasta albo w kilku serwisach.
 - `matchPercent` = technologie oferty, które są w CV ÷ wszystkie technologie oferty (zaokrąglone).
 - `matchedSkills` / `missingSkills` – technologie oferty, które w CV są / których brakuje.
 - `source` / `sourceUrl` – źródło oferty i link do oryginału (warunki źródeł wymagają ich przy każdej wyświetlanej ofercie).

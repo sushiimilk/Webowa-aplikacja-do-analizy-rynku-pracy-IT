@@ -21,6 +21,7 @@ public class SkillExtractorTests
         ["c"] = "c",
         ["rest"] = "rest api",
         ["rest api"] = "rest api",
+        ["swift"] = "swift",
         ["pl/sql"] = "pl/sql",
         ["pl sql"] = "pl/sql",
         ["active directory"] = "active directory",
@@ -121,6 +122,15 @@ public class SkillExtractorTests
         Assert.Contains("azure", skills);
         Assert.Contains("entra id", skills);
         Assert.Equal(hasActiveDirectory, skills.Contains("active directory"));
+    }
+
+    [Theory]
+    [InlineData("Aplikacje iOS w Swift", true)]
+    [InlineData("swift, xcode, git", true)]
+    [InlineData("Obsługa przelewów SWIFT i SEPA", false)]
+    public void Swift_IsNotConfusedWithBankTransfers(string text, bool expected)
+    {
+        Assert.Equal(expected, Extract(text).Contains("swift"));
     }
 
     [Fact]

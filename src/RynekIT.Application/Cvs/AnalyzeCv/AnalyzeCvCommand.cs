@@ -1,9 +1,13 @@
+using RynekIT.Domain.Offers;
+
 namespace RynekIT.Application.Cvs.AnalyzeCv;
 
-public sealed record AnalyzeCvCommand(Stream Content, string FileName)
+public sealed record AnalyzeCvCommand(Stream Content, string FileName, Seniority? Level = null)
 {
     public const long MaxFileSizeBytes = 5 * 1024 * 1024;
     public const int MaxMatches = 10;
+    public const int MinCommonSkills = 2;
+    public static readonly IReadOnlyList<Seniority> AllowedLevels = [Seniority.Junior, Seniority.Mid, Seniority.Senior];
     public static readonly IReadOnlyList<string> AllowedExtensions = [".pdf", ".docx", ".txt"];
 
     public static string? Validate(string fileName, long length)
@@ -26,5 +30,25 @@ public sealed record AnalyzeCvCommand(Stream Content, string FileName)
         }
 
         return null;
+    }
+
+    public static bool TryParseLevel(string? value, out Seniority? level)
+    {
+        level = null;
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return true;
+        }
+
+        foreach (var allowed in AllowedLevels)
+        {
+            if (string.Equals(allowed.ToString(), value, StringComparison.OrdinalIgnoreCase))
+            {
+                level = allowed;
+                return true;
+            }
+        }
+
+        return false;
     }
 }

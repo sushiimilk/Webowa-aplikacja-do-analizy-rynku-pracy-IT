@@ -9,7 +9,7 @@ Każdy plik grupuje endpointy jednego tematu i jest *metodą rozszerzającą*, k
 | `AnalyticsEndpoints.cs` | `GET /api/analytics/summary` – wskaźniki rynku, `GET /api/analytics/salaries/contracts` – wynagrodzenia UoP i B2B (oba z opcjonalnym `?skill=`), `GET /api/analytics/skills` – popularność technologii |
 | `AuthEndpoints.cs` | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me` – konta użytkowników (szczegóły niżej) |
 | `FavoritesEndpoints.cs` | `GET /api/favorites`, `GET /api/favorites/ids`, `PUT /api/favorites/{offerId}`, `DELETE /api/favorites/{offerId}` – ulubione oferty, tylko dla zalogowanych (`401` bez logowania; szczegóły: `Application/Favorites/README.md`) |
-| `CvEndpoints.cs` | `POST /api/cv/analyze` – analiza CV (plik w `multipart/form-data`, pole `file`) |
+| `CvEndpoints.cs` | `POST /api/cv/analyze` – analiza CV (plik w `multipart/form-data`, pole `file`, opcjonalnie `level`: `Junior`, `Mid`, `Senior`) |
 
 ## Logowanie (`AuthEndpoints.cs`)
 

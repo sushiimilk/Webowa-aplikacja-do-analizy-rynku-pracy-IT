@@ -1,4 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import type { CvLevel } from '../types';
+import { cvLevels, parseCvLevel, seniorityLabels } from '../utils/seniority';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.docx', '.txt'];
 const MAX_SIZE_MB = 5;
@@ -18,11 +20,12 @@ function validateFile(file: File): string | null {
 
 type CvUploadFormProps = {
     isSubmitting: boolean;
-    onSubmit: (file: File) => void;
+    onSubmit: (file: File, level: CvLevel | null) => void;
 };
 
 export function CvUploadForm({ isSubmitting, onSubmit }: CvUploadFormProps) {
     const [file, setFile] = useState<File | null>(null);
+    const [level, setLevel] = useState<CvLevel | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
@@ -35,7 +38,7 @@ export function CvUploadForm({ isSubmitting, onSubmit }: CvUploadFormProps) {
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        if (file) onSubmit(file);
+        if (file) onSubmit(file, level);
     }
 
     return (
@@ -43,6 +46,18 @@ export function CvUploadForm({ isSubmitting, onSubmit }: CvUploadFormProps) {
             <label className="cv-upload__field">
                 <span>Plik CV ({ALLOWED_EXTENSIONS.join(', ')}, maks. {MAX_SIZE_MB} MB)</span>
                 <input type="file" accept={ALLOWED_EXTENSIONS.join(',')} onChange={handleFileChange} />
+            </label>
+
+            <label className="cv-upload__field cv-upload__field--level">
+                <span>Poziom stanowiska</span>
+                <select value={level ?? ''} onChange={(e) => setLevel(parseCvLevel(e.target.value))}>
+                    <option value="">Dowolny</option>
+                    {cvLevels.map((option) => (
+                        <option key={option} value={option}>
+                            {seniorityLabels[option]}
+                        </option>
+                    ))}
+                </select>
             </label>
 
             {error && <p className="cv-upload__error">{error}</p>}

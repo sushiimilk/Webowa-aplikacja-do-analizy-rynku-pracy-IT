@@ -12,6 +12,8 @@ public static partial class SkillExtractor
         ["ad"] = "AD",
     };
 
+    private static readonly HashSet<string> IgnoredSpellings = ["SWIFT"];
+
     public static IReadOnlySet<string> Extract(string text, IReadOnlyDictionary<string, string> dictionary)
     {
         var found = new HashSet<string>();
@@ -35,6 +37,11 @@ public static partial class SkillExtractor
                 var phrase = original.ToLowerInvariant();
 
                 if (!dictionary.TryGetValue(phrase, out var skill))
+                {
+                    continue;
+                }
+
+                if (IgnoredSpellings.Contains(original))
                 {
                     continue;
                 }
