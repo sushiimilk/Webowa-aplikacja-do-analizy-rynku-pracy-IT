@@ -8,9 +8,9 @@ public sealed class GetMarketSummaryHandler(IAppDbContext db)
 {
     public const string SalaryCurrency = "PLN";
 
-    public async Task<MarketSummary> HandleAsync(CancellationToken cancellationToken)
+    public async Task<MarketSummary> HandleAsync(GetMarketSummaryQuery query, CancellationToken cancellationToken)
     {
-        var offers = db.Offers.AsNoTracking();
+        var offers = db.Offers.AsNoTracking().WithTechnology(query.Skill);
 
         var offerCount = await offers.CountAsync(cancellationToken);
         var remoteCount = await offers.CountAsync(o => o.WorkMode == WorkMode.Remote, cancellationToken);

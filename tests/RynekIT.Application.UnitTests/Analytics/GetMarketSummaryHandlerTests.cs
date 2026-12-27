@@ -35,7 +35,7 @@ public class GetMarketSummaryHandlerTests
         db.Offers.AddRange(offers.Select(create => create(company)));
         await db.SaveChangesAsync();
 
-        return await new GetMarketSummaryHandler(db).HandleAsync(CancellationToken.None);
+        return await new GetMarketSummaryHandler(db).HandleAsync(new GetMarketSummaryQuery(), CancellationToken.None);
     }
 
     [Fact]
