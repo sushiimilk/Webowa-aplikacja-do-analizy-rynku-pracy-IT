@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { ApiError } from '@/lib/api-client';
 import { analyzeCv } from '../api/analyze-cv';
-import type { CvAnalysis } from '../types';
+import type { CvAnalysis, CvLevel } from '../types';
 import { CvAnalysisResult } from './CvAnalysisResult';
 import { CvUploadForm } from './CvUploadForm';
 import './cv.css';
@@ -18,10 +18,10 @@ type AnalysisState =
 export function CvPage() {
     const [state, setState] = useState<AnalysisState>({ status: 'idle' });
 
-    async function handleSubmit(file: File) {
+    async function handleSubmit(file: File, level: CvLevel | null) {
         setState({ status: 'loading' });
         try {
-            const data = await analyzeCv(file);
+            const data = await analyzeCv(file, level);
             setState({ status: 'success', data });
         } catch (error) {
             setState({ status: 'error', message: error instanceof ApiError ? error.detail : null });

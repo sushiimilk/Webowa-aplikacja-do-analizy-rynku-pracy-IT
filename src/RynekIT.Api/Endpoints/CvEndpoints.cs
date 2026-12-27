@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using RynekIT.Application.Abstractions;
 using RynekIT.Application.Cvs.AnalyzeCv;
 
@@ -18,6 +19,7 @@ public static class CvEndpoints
 
     private static async Task<IResult> AnalyzeCv(
         IFormFile? file,
+        [FromForm(Name = "level")] string? levelName,
         AnalyzeCvHandler handler,
         CancellationToken cancellationToken)
     {
@@ -32,10 +34,17 @@ public static class CvEndpoints
             return TypedResults.Problem(error, statusCode: StatusCodes.Status400BadRequest);
         }
 
+        if (!AnalyzeCvCommand.TryParseLevel(levelName, out var level))
+        {
+            return TypedResults.Problem(
+                $"Nieznany poziom stanowiska. Dozwolone: {string.Join(", ", AnalyzeCvCommand.AllowedLevels)}.",
+                statusCode: StatusCodes.Status400BadRequest);
+        }
+
         try
         {
             await using var content = file.OpenReadStream();
-            var result = await handler.HandleAsync(new AnalyzeCvCommand(content, file.FileName), cancellationToken);
+            var result = await handler.HandleAsync(new AnalyzeCvCommand(content, file.FileName, level), cancellationToken);
 
             return TypedResults.Ok(result);
         }

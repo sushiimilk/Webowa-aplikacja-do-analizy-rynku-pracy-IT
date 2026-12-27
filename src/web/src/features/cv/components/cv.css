@@ -24,6 +24,10 @@
     color: var(--color-muted);
 }
 
+.cv-upload__field--level {
+    flex: 0 1 160px;
+}
+
 .cv-upload__error {
     flex-basis: 100%;
     margin: 0;

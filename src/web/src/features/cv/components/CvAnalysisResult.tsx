@@ -2,6 +2,7 @@ import { SourceLink } from '@/components/ui/SourceLink';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { offerSourceLabel } from '@/lib/offer-sources';
 import type { CvAnalysis, CvOfferMatch } from '../types';
+import { seniorityLabels } from '../utils/seniority';
 import { getSkillGaps } from '../utils/skill-gaps';
 import { CvSkillGaps } from './CvSkillGaps';
 import { SkillTag } from './SkillTag';
@@ -16,7 +17,8 @@ function MatchCard({ match }: { match: CvOfferMatch }) {
                 <span className="cv-match__percent">{match.matchPercent}%</span>
             </div>
             <p className="cv-match__company">
-                {match.company} · <SourceLink label={offerSourceLabel(match.source)} url={match.sourceUrl} />
+                {match.company} · {match.seniority && `${seniorityLabels[match.seniority]} · `}
+                <SourceLink label={offerSourceLabel(match.source)} url={match.sourceUrl} />
             </p>
 
             <div className="cv-match__track">
@@ -58,17 +60,28 @@ export function CvAnalysisResult({ analysis }: CvAnalysisResultProps) {
             {gaps.length > 0 && <CvSkillGaps gaps={gaps} offerCount={analysis.matches.length} />}
 
             <h2>Najlepiej dopasowane oferty</h2>
-            <p className="cv-result__legend">
-                <SkillTag name="masz" variant="matched" /> <SkillTag name="brakuje" variant="missing" />
-            </p>
-            {analysis.matches.length === 0 ? (
-                <StatusMessage>Brak ofert pasujących do CV.</StatusMessage>
-            ) : (
-                <div className="cv-matches">
-                    {analysis.matches.map((match) => (
-                        <MatchCard key={match.offerId} match={match} />
-                    ))}
-                </div>
+            {!analysis.hasEnoughSkills && (
+                <StatusMessage>
+                    Za mało danych w CV. Oferty dobieramy od dwóch wspólnych technologii, więc dopisz do CV
+                    narzędzia i technologie, które znasz.
+                </StatusMessage>
+            )}
+            {analysis.hasEnoughSkills && analysis.matches.length === 0 && (
+                <StatusMessage>
+                    Żadna oferta nie ma co najmniej dwóch technologii wspólnych z CV. Spróbuj też poziomu „Dowolny”.
+                </StatusMessage>
+            )}
+            {analysis.matches.length > 0 && (
+                <>
+                    <p className="cv-result__legend">
+                        <SkillTag name="masz" variant="matched" /> <SkillTag name="brakuje" variant="missing" />
+                    </p>
+                    <div className="cv-matches">
+                        {analysis.matches.map((match) => (
+                            <MatchCard key={match.offerId} match={match} />
+                        ))}
+                    </div>
+                </>
             )}
         </div>
     );
