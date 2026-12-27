@@ -10,7 +10,7 @@ export function SummaryTiles({ summary }: SummaryTilesProps) {
         { label: 'Liczba ofert', value: formatNumber(summary.offerCount) },
         { label: 'Oferty zdalne', value: formatPercent(summary.remoteShare) },
         {
-            label: 'Mediana wynagrodzeń (miesięcznie)',
+            label: 'Mediana na umowie o pracę (miesięcznie)',
             value: summary.medianSalary === null ? '—' : formatMoney(summary.medianSalary, summary.salaryCurrency),
         },
     ];

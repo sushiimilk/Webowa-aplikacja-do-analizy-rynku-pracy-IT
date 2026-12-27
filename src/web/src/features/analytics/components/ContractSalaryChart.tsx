@@ -6,6 +6,8 @@ const contractLabels: Record<ContractType, string> = {
     B2B: 'B2B',
 };
 
+const smallSampleLimit = 20;
+
 type ContractSalaryChartProps = {
     stats: ContractSalaryStats[];
 };
@@ -61,6 +63,10 @@ export function ContractSalaryChart({ stats }: ContractSalaryChartProps) {
                                     Połowa ofert: {formatMoney(s.lowerQuartileSalary, s.salaryCurrency)} –{' '}
                                     {formatMoney(s.upperQuartileSalary, s.salaryCurrency)}
                                 </span>
+                            )}
+
+                            {s.offerCount < smallSampleLimit && (
+                                <span className="contract-salary__warning">Mało danych, traktuj kwoty orientacyjnie</span>
                             )}
                         </>
                     )}

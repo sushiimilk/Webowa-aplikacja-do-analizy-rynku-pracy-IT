@@ -12,7 +12,7 @@ public class GetSalaryStatsByContractHandlerTests
         db.SalaryStatsByContract.AddRange(rows);
         await db.SaveChangesAsync();
 
-        return await new GetSalaryStatsByContractHandler(db).HandleAsync(CancellationToken.None);
+        return await new GetSalaryStatsByContractHandler(db).HandleAsync(new GetSalaryStatsByContractQuery(), CancellationToken.None);
     }
 
     private static SalaryStatsByContract Row(

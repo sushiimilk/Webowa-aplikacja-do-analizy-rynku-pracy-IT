@@ -18,19 +18,21 @@ public static class AnalyticsEndpoints
     }
 
     private static async Task<IResult> GetMarketSummary(
+        string? skill,
         GetMarketSummaryHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var result = await handler.HandleAsync(new GetMarketSummaryQuery(skill), cancellationToken);
 
         return TypedResults.Ok(result);
     }
 
     private static async Task<IResult> GetSalaryStatsByContract(
+        string? skill,
         GetSalaryStatsByContractHandler handler,
         CancellationToken cancellationToken)
     {
-        var result = await handler.HandleAsync(cancellationToken);
+        var result = await handler.HandleAsync(new GetSalaryStatsByContractQuery(skill), cancellationToken);
 
         return TypedResults.Ok(result);
     }

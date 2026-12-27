@@ -15,6 +15,16 @@ Accept: application/json
 
 ###
 
+GET {{Host}}/api/analytics/summary?skill=java
+Accept: application/json
+
+###
+
+GET {{Host}}/api/analytics/salaries/contracts?skill=java
+Accept: application/json
+
+###
+
 GET {{Host}}/api/analytics/skills?top=10
 Accept: application/json
 
