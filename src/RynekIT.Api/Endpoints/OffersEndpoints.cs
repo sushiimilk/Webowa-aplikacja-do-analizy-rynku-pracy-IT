@@ -17,12 +17,14 @@ public static class OffersEndpoints
     private static async Task<IResult> SearchOffers(
         string? phrase,
         WorkMode? workMode,
+        EmploymentType? employmentType,
+        bool? withSalary,
         int? page,
         int? pageSize,
         SearchOffersHandler handler,
         CancellationToken cancellationToken)
     {
-        var query = new SearchOffersQuery(phrase, workMode, page ?? 1, pageSize ?? 20);
+        var query = new SearchOffersQuery(phrase, workMode, employmentType, withSalary ?? false, page ?? 1, pageSize ?? 20);
         var result = await handler.HandleAsync(query, cancellationToken);
 
         return TypedResults.Ok(result);

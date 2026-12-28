@@ -81,7 +81,24 @@ Albo F5 w Visual Studio (projekt startowy: `RynekIT.Api`). Backend sam uruchamia
 - API: https://localhost:7119/api/health
 - Opis API (OpenAPI): https://localhost:7119/openapi/v1.json
 
-### 3. Testy
+### 3. Dane: scraper i ETL
+
+Nowa baza jest pusta. Oferty pobiera scraper (instalacja: [src/scraper/README.md](src/scraper/README.md)), a do aplikacji przenosi je procedura ETL. Zawsze w tej kolejności:
+
+1. Uruchom scraper (ok. 10 minut, tylko jedna osoba naraz):
+   ```bash
+   cd src/scraper
+   .venv\Scripts\activate
+   rynekit-scraper
+   ```
+2. Gdy No Fluff Jobs pobierze się bez błędu, uruchom ETL w bazie `RynekIT`, np. w SQL Server Management Studio (serwer `127.0.0.1,1433`, login `sa`, hasło z `.env`):
+   ```sql
+   EXEC stg.usp_ProcessRawOffers;
+   ```
+
+**Uwaga:** nie uruchamiaj ETL, gdy ostatnie pobranie No Fluff Jobs jest starsze niż 3 dni. ETL usuwa wtedy wszystkie oferty z tego źródła razem z ulubionymi (dlaczego: [docs/schemat-bazy.md](docs/schemat-bazy.md)).
+
+### 4. Testy
 
 ```bash
 dotnet test                                     # backend (testy ETL wymagają włączonego Dockera)

@@ -17,10 +17,18 @@ type OffersListProps = {
 };
 
 export function OffersList({ filters, page, onPageChange }: OffersListProps) {
-    const { phrase, workMode } = filters;
+    const { phrase, workMode, employmentType, withSalary } = filters;
     const offers = useAsync(
-        () => getOffers({ phrase, workMode: workMode ?? undefined, page, pageSize: PAGE_SIZE }),
-        [phrase, workMode, page],
+        () =>
+            getOffers({
+                phrase,
+                workMode: workMode ?? undefined,
+                employmentType: employmentType ?? undefined,
+                withSalary: withSalary ? 'true' : undefined,
+                page,
+                pageSize: PAGE_SIZE,
+            }),
+        [phrase, workMode, employmentType, withSalary, page],
     );
     const favorites = useFavoriteIds();
 
@@ -30,7 +38,7 @@ export function OffersList({ filters, page, onPageChange }: OffersListProps) {
     const { items, totalCount, totalPages } = offers.data;
 
     if (totalCount === 0) {
-        const hasFilters = phrase !== '' || workMode !== null;
+        const hasFilters = phrase !== '' || workMode !== null || employmentType !== null || withSalary;
         return <StatusMessage>{hasFilters ? 'Brak ofert spełniających kryteria.' : 'Brak ofert w bazie.'}</StatusMessage>;
     }
 

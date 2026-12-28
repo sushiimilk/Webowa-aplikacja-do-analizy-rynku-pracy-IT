@@ -1,32 +1,10 @@
+import { SalaryList } from '@/components/ui/SalaryList';
 import { SourceLink } from '@/components/ui/SourceLink';
 import { offerSourceLabel } from '@/lib/offer-sources';
 import type { OfferListItem } from '../types';
-import { employmentTypeLabels, formatSalaryAmount, sortSalaries } from '../utils/salary';
+import { isNewOffer } from '../utils/new-offer';
 import { workModeLabels } from '../utils/work-mode';
 import { FavoriteButton } from './FavoriteButton';
-
-function OfferSalaries({ offer }: { offer: OfferListItem }) {
-    if (offer.salaries.length === 0) {
-        return <p className="offer-card__salary offer-card__salary--missing">Wynagrodzenie nie podane</p>;
-    }
-
-    return (
-        <ul className="offer-card__salaries">
-            {sortSalaries(offer.salaries).map((salary) => {
-                const amount = formatSalaryAmount(salary);
-
-                return (
-                    <li key={salary.employmentType ?? 'unknown'} className="offer-card__salary">
-                        {salary.employmentType && (
-                            <span className="contract-badge">{employmentTypeLabels[salary.employmentType]}</span>
-                        )}
-                        {amount ?? <span className="offer-card__salary--missing">wynagrodzenie nie podane</span>}
-                    </li>
-                );
-            })}
-        </ul>
-    );
-}
 
 type OfferCardProps = {
     offer: OfferListItem;
@@ -45,10 +23,11 @@ export function OfferCard({ offer, isFavorite = false, onToggleFavorite }: Offer
                 <a className="offer-card__title" href={offer.sourceUrl} target="_blank" rel="noreferrer">
                     {offer.title}
                 </a>
+                {isNewOffer(offer.publishedAt) && <span className="offer-card__new">Nowa</span>}
                 {onToggleFavorite && <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />}
             </div>
             <p className="offer-card__details">{details}</p>
-            <OfferSalaries offer={offer} />
+            <SalaryList salaries={offer.salaries} />
             <p className="offer-card__source">
                 <SourceLink label={offerSourceLabel(offer.source)} url={offer.sourceUrl} />
             </p>

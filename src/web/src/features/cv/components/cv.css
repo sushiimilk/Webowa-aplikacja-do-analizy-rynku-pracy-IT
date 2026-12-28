@@ -78,6 +78,10 @@
     font-size: 0.9rem;
 }
 
+.cv-match__salaries {
+    margin-bottom: 0.75rem;
+}
+
 .cv-match__track {
     height: 8px;
     margin-bottom: 0.75rem;

@@ -1,5 +1,16 @@
-import { formatNumber } from '@/lib/format';
-import type { EmploymentType, OfferSalary, SalaryPeriod } from '../types';
+import { formatNumber } from './format';
+
+export type EmploymentType = 'Permanent' | 'B2B' | 'Mandate' | 'Internship';
+
+export type SalaryPeriod = 'Hour' | 'Month' | 'Year';
+
+export type OfferSalary = {
+    employmentType: EmploymentType | null;
+    salaryMin: number | null;
+    salaryMax: number | null;
+    salaryCurrency: string | null;
+    salaryPeriod: SalaryPeriod | null;
+};
 
 export const employmentTypeLabels: Record<EmploymentType, string> = {
     Permanent: 'UoP',
@@ -8,7 +19,7 @@ export const employmentTypeLabels: Record<EmploymentType, string> = {
     Internship: 'Staż',
 };
 
-const employmentTypeOrder: EmploymentType[] = ['Permanent', 'B2B', 'Mandate', 'Internship'];
+export const employmentTypes: EmploymentType[] = ['Permanent', 'B2B', 'Mandate', 'Internship'];
 
 const salaryPeriodLabels: Record<SalaryPeriod, string> = {
     Hour: 'godz.',
@@ -17,7 +28,7 @@ const salaryPeriodLabels: Record<SalaryPeriod, string> = {
 };
 
 function orderOf(salary: OfferSalary): number {
-    return salary.employmentType === null ? employmentTypeOrder.length : employmentTypeOrder.indexOf(salary.employmentType);
+    return salary.employmentType === null ? employmentTypes.length : employmentTypes.indexOf(salary.employmentType);
 }
 
 export function sortSalaries(salaries: OfferSalary[]): OfferSalary[] {
@@ -34,4 +45,8 @@ export function formatSalaryAmount(salary: OfferSalary): string | null {
     const period = salary.salaryPeriod ? ` / ${salaryPeriodLabels[salary.salaryPeriod]}` : '';
 
     return `${range}${currency}${period}`;
+}
+
+export function parseEmploymentType(value: string | null): EmploymentType | null {
+    return employmentTypes.find((type) => type === value) ?? null;
 }

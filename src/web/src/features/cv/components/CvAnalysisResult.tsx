@@ -1,3 +1,4 @@
+import { SalaryList } from '@/components/ui/SalaryList';
 import { SourceLink } from '@/components/ui/SourceLink';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { offerSourceLabel } from '@/lib/offer-sources';
@@ -20,6 +21,10 @@ function MatchCard({ match }: { match: CvOfferMatch }) {
                 {match.company} · {match.seniority && `${seniorityLabels[match.seniority]} · `}
                 <SourceLink label={offerSourceLabel(match.source)} url={match.sourceUrl} />
             </p>
+
+            <div className="cv-match__salaries">
+                <SalaryList salaries={match.salaries} />
+            </div>
 
             <div className="cv-match__track">
                 <span className="cv-match__bar" style={{ width: `${match.matchPercent}%` }} />

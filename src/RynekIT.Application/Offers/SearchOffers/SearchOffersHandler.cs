@@ -24,6 +24,20 @@ public sealed class SearchOffersHandler(IAppDbContext db)
             offers = offers.Where(o => o.WorkMode == query.WorkMode);
         }
 
+        if (query.EmploymentType is not null && query.WithSalary)
+        {
+            offers = offers.Where(o => o.Salaries.Any(s =>
+                s.EmploymentType == query.EmploymentType && (s.SalaryMin != null || s.SalaryMax != null)));
+        }
+        else if (query.EmploymentType is not null)
+        {
+            offers = offers.Where(o => o.Salaries.Any(s => s.EmploymentType == query.EmploymentType));
+        }
+        else if (query.WithSalary)
+        {
+            offers = offers.Where(o => o.Salaries.Any(s => s.SalaryMin != null || s.SalaryMax != null));
+        }
+
         var totalCount = await offers.CountAsync(cancellationToken);
 
         var items = await offers

@@ -1,16 +1,6 @@
+import type { EmploymentType, OfferSalary } from '@/lib/salary';
+
 export type WorkMode = 'Remote' | 'Hybrid' | 'Onsite';
-
-export type EmploymentType = 'Permanent' | 'B2B' | 'Mandate' | 'Internship';
-
-export type SalaryPeriod = 'Hour' | 'Month' | 'Year';
-
-export type OfferSalary = {
-    employmentType: EmploymentType | null;
-    salaryMin: number | null;
-    salaryMax: number | null;
-    salaryCurrency: string | null;
-    salaryPeriod: SalaryPeriod | null;
-};
 
 export type OfferListItem = {
     id: number;
@@ -27,6 +17,8 @@ export type OfferListItem = {
 export type OfferFilters = {
     phrase: string;
     workMode: WorkMode | null;
+    employmentType: EmploymentType | null;
+    withSalary: boolean;
 };
 
 export type PagedResult<T> = {
