@@ -22,3 +22,4 @@ var report = await SalaryEstimation.RefreshAsync(db, CancellationToken.None);
 
 Console.WriteLine($"Wiersze z kwotą (UoP + B2B): {report.KnownSalaries}");
 Console.WriteLine($"Ukryte pensje do oszacowania: {report.HiddenSalaries}");
+Console.WriteLine($"MAE mediany (typ umowy + poziom): {report.BaselineMae:F0} PLN");
