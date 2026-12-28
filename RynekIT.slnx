@@ -4,6 +4,7 @@
     <Project Path="src/RynekIT.Application/RynekIT.Application.csproj" />
     <Project Path="src/RynekIT.Infrastructure/RynekIT.Infrastructure.csproj" />
     <Project Path="src/RynekIT.Api/RynekIT.Api.csproj" />
+    <Project Path="src/RynekIT.SalaryEstimator/RynekIT.SalaryEstimator.csproj" />
     <Project Path="src/web/web.esproj">
       <Build />
       <Deploy />

@@ -14,6 +14,8 @@ internal sealed class OfferSalaryConfiguration : IEntityTypeConfiguration<OfferS
                 "[SalaryMin] IS NULL OR [SalaryMax] IS NULL OR [SalaryMin] <= [SalaryMax]");
             t.HasCheckConstraint("CK_OfferSalaries_SalaryNormalizedRange",
                 "[SalaryMinNormalized] IS NULL OR [SalaryMaxNormalized] IS NULL OR [SalaryMinNormalized] <= [SalaryMaxNormalized]");
+            t.HasCheckConstraint("CK_OfferSalaries_EstimateOnlyWhenHidden",
+                "[SalaryEstimateNormalized] IS NULL OR ([SalaryMin] IS NULL AND [SalaryMax] IS NULL)");
         });
 
         builder.Property(x => x.EmploymentType).HasConversion<string>().HasMaxLength(20);
@@ -23,6 +25,7 @@ internal sealed class OfferSalaryConfiguration : IEntityTypeConfiguration<OfferS
         builder.Property(x => x.SalaryMax).HasPrecision(12, 2);
         builder.Property(x => x.SalaryMinNormalized).HasPrecision(12, 2);
         builder.Property(x => x.SalaryMaxNormalized).HasPrecision(12, 2);
+        builder.Property(x => x.SalaryEstimateNormalized).HasPrecision(12, 2);
 
         builder.HasIndex(x => new { x.OfferId, x.EmploymentType }).IsUnique();
 

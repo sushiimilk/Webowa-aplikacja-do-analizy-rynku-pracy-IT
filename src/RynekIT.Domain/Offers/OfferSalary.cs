@@ -16,4 +16,5 @@ public class OfferSalary
 
     public decimal? SalaryMinNormalized { get; set; }
     public decimal? SalaryMaxNormalized { get; set; }
+    public decimal? SalaryEstimateNormalized { get; set; }
 }

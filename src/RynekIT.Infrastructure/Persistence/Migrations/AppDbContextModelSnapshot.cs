@@ -290,6 +290,10 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
                         .HasColumnType("nchar(3)")
                         .IsFixedLength();
 
+                    b.Property<decimal?>("SalaryEstimateNormalized")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
                     b.Property<decimal?>("SalaryMax")
                         .HasPrecision(12, 2)
                         .HasColumnType("decimal(12,2)");
@@ -318,6 +322,8 @@ namespace RynekIT.Infrastructure.Persistence.Migrations
 
                     b.ToTable("OfferSalaries", t =>
                         {
+                            t.HasCheckConstraint("CK_OfferSalaries_EstimateOnlyWhenHidden", "[SalaryEstimateNormalized] IS NULL OR ([SalaryMin] IS NULL AND [SalaryMax] IS NULL)");
+
                             t.HasCheckConstraint("CK_OfferSalaries_SalaryNormalizedRange", "[SalaryMinNormalized] IS NULL OR [SalaryMaxNormalized] IS NULL OR [SalaryMinNormalized] <= [SalaryMaxNormalized]");
 
                             t.HasCheckConstraint("CK_OfferSalaries_SalaryRange", "[SalaryMin] IS NULL OR [SalaryMax] IS NULL OR [SalaryMin] <= [SalaryMax]");
