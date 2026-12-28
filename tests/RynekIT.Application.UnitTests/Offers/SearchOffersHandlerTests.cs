@@ -133,6 +133,39 @@ public class SearchOffersHandlerTests
             item.Salaries);
     }
 
+    [Theory]
+    [InlineData(null, false, new[] { "Brak", "UoP", "B2B bez kwoty", "UoP z kwota i B2B bez" })]
+    [InlineData(null, true, new[] { "UoP", "UoP z kwota i B2B bez" })]
+    [InlineData(EmploymentType.B2B, false, new[] { "B2B bez kwoty", "UoP z kwota i B2B bez" })]
+    [InlineData(EmploymentType.B2B, true, new string[0])]
+    [InlineData(EmploymentType.Permanent, true, new[] { "UoP", "UoP z kwota i B2B bez" })]
+    public async Task ContractTypeAndSalary_AreCheckedOnTheSameSalary(EmploymentType? type, bool withSalary, string[] expected)
+    {
+        await using var db = TestDbContext.Create();
+        var company = new Company { Name = "DataForge" };
+        Offer Create(string title, params OfferSalary[] salaries)
+        {
+            var offer = CreateOffer(company, title, WorkMode.Remote, new DateTime(2026, 11, 1));
+            offer.Salaries = salaries;
+            return offer;
+        }
+
+        db.Offers.AddRange(
+            Create("Brak"),
+            Create("UoP", new OfferSalary { EmploymentType = EmploymentType.Permanent, SalaryMax = 20_000 }),
+            Create("B2B bez kwoty", new OfferSalary { EmploymentType = EmploymentType.B2B }),
+            Create("UoP z kwota i B2B bez",
+                new OfferSalary { EmploymentType = EmploymentType.Permanent, SalaryMin = 15_000 },
+                new OfferSalary { EmploymentType = EmploymentType.B2B }));
+        await db.SaveChangesAsync();
+
+        var result = await new SearchOffersHandler(db).HandleAsync(
+            new SearchOffersQuery(EmploymentType: type, WithSalary: withSalary), CancellationToken.None);
+
+        Assert.Equal(expected.Order(), result.Items.Select(o => o.Title).Order());
+        Assert.Equal(expected.Length, result.TotalCount);
+    }
+
     [Fact]
     public async Task OfferWithoutSalaries_HasEmptySalaryList()
     {

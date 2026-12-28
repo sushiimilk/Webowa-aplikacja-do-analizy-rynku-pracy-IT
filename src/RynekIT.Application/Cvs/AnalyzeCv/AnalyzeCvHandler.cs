@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RynekIT.Application.Abstractions;
+using RynekIT.Application.Offers.SearchOffers;
 using RynekIT.Domain.Offers;
 using RynekIT.Domain.Skills;
 
@@ -63,7 +64,7 @@ public sealed class AnalyzeCvHandler(IAppDbContext db, ICvTextReader textReader)
             .Select(os => new { os.OfferId, os.Skill.Name })
             .ToListAsync(cancellationToken);
 
-        var matches = offerSkills
+        var ranked = offerSkills
             .Where(os => offers.ContainsKey(os.OfferId))
             .GroupBy(os => os.OfferId)
             .Select(g =>
@@ -85,6 +86,22 @@ public sealed class AnalyzeCvHandler(IAppDbContext db, ICvTextReader textReader)
             .ThenByDescending(r => r.Offer.Id)
             .DistinctBy(r => (r.Offer.Company, r.Offer.Title.Trim().ToUpperInvariant(), r.Offer.Seniority))
             .Take(AnalyzeCvCommand.MaxMatches)
+            .ToList();
+
+        var rankedIds = ranked.Select(r => r.Offer.Id).ToList();
+        var salaries = (await db.OfferSalaries
+                .AsNoTracking()
+                .Where(s => rankedIds.Contains(s.OfferId))
+                .OrderBy(s => s.Id)
+                .Select(s => new
+                {
+                    s.OfferId,
+                    Item = new OfferSalaryItem(s.EmploymentType, s.SalaryMin, s.SalaryMax, s.SalaryCurrency, s.SalaryPeriod),
+                })
+                .ToListAsync(cancellationToken))
+            .ToLookup(s => s.OfferId, s => s.Item);
+
+        var matches = ranked
             .Select(r => new CvOfferMatch(
                 r.Offer.Id,
                 r.Offer.Title,
@@ -92,6 +109,7 @@ public sealed class AnalyzeCvHandler(IAppDbContext db, ICvTextReader textReader)
                 r.Offer.Source,
                 r.Offer.SourceUrl,
                 r.Offer.Seniority,
+                salaries[r.Offer.Id].ToList(),
                 r.Percent,
                 r.Matched,
                 r.Missing))

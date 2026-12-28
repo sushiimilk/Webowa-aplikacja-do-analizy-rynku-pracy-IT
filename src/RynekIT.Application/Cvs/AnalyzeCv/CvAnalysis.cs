@@ -1,3 +1,4 @@
+using RynekIT.Application.Offers.SearchOffers;
 using RynekIT.Domain.Offers;
 
 namespace RynekIT.Application.Cvs.AnalyzeCv;
@@ -14,6 +15,7 @@ public sealed record CvOfferMatch(
     string Source,
     string SourceUrl,
     Seniority? Seniority,
+    IReadOnlyList<OfferSalaryItem> Salaries,
     int MatchPercent,
     IReadOnlyList<string> MatchedSkills,
     IReadOnlyList<string> MissingSkills);

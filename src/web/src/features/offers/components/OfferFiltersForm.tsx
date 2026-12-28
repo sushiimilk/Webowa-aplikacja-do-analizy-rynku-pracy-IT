@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { employmentTypeLabels, employmentTypes, parseEmploymentType, type EmploymentType } from '@/lib/salary';
 import type { OfferFilters, WorkMode } from '../types';
 import { parseWorkMode, workModeLabels, workModes } from '../utils/work-mode';
 
@@ -12,16 +13,20 @@ type OfferFiltersFormProps = {
 export function OfferFiltersForm({ initial, onSubmit }: OfferFiltersFormProps) {
     const [phrase, setPhrase] = useState(initial.phrase);
     const [workMode, setWorkMode] = useState<WorkMode | null>(initial.workMode);
+    const [employmentType, setEmploymentType] = useState<EmploymentType | null>(initial.employmentType);
+    const [withSalary, setWithSalary] = useState(initial.withSalary);
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        onSubmit({ phrase: phrase.trim(), workMode });
+        onSubmit({ phrase: phrase.trim(), workMode, employmentType, withSalary });
     }
 
     function handleClear() {
         setPhrase('');
         setWorkMode(null);
-        onSubmit({ phrase: '', workMode: null });
+        setEmploymentType(null);
+        setWithSalary(false);
+        onSubmit({ phrase: '', workMode: null, employmentType: null, withSalary: false });
     }
 
     return (
@@ -46,6 +51,26 @@ export function OfferFiltersForm({ initial, onSubmit }: OfferFiltersFormProps) {
                         </option>
                     ))}
                 </select>
+            </label>
+
+            <label className="offer-filters__field">
+                <span>Umowa</span>
+                <select
+                    value={employmentType ?? ''}
+                    onChange={(e) => setEmploymentType(parseEmploymentType(e.target.value))}
+                >
+                    <option value="">Dowolna</option>
+                    {employmentTypes.map((type) => (
+                        <option key={type} value={type}>
+                            {employmentTypeLabels[type]}
+                        </option>
+                    ))}
+                </select>
+            </label>
+
+            <label className="offer-filters__checkbox">
+                <input type="checkbox" checked={withSalary} onChange={(e) => setWithSalary(e.target.checked)} />
+                <span>Tylko z widełkami</span>
             </label>
 
             <div className="offer-filters__actions">

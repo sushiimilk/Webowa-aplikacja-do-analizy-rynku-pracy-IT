@@ -5,7 +5,7 @@ Accept: application/json
 
 ###
 
-GET {{Host}}/api/offers?phrase=developer&workMode=Remote&page=1&pageSize=10
+GET {{Host}}/api/offers?phrase=developer&workMode=Remote&employmentType=B2B&withSalary=true&page=1&pageSize=10
 Accept: application/json
 
 ###

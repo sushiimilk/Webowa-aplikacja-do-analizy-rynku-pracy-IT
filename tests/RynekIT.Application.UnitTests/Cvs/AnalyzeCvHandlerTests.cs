@@ -1,5 +1,6 @@
 using RynekIT.Application.Abstractions;
 using RynekIT.Application.Cvs.AnalyzeCv;
+using RynekIT.Application.Offers.SearchOffers;
 using RynekIT.Domain.Offers;
 using RynekIT.Domain.Skills;
 
@@ -209,6 +210,29 @@ public class AnalyzeCvHandlerTests
         Assert.False(onlySpring.HasEnoughSkills);
         Assert.Empty(onlySpring.Matches);
         Assert.Equal([2], withJava.Matches.Select(m => m.OfferId));
+    }
+
+    [Fact]
+    public async Task Matches_ContainSalariesOfTheirOffer()
+    {
+        await using var db = await CreateDbAsync();
+        db.OfferSalaries.Add(new OfferSalary
+        {
+            OfferId = 1,
+            EmploymentType = EmploymentType.B2B,
+            SalaryMin = 20_000,
+            SalaryMax = 25_000,
+            SalaryCurrency = "PLN",
+            SalaryPeriod = SalaryPeriod.Month,
+        });
+        await db.SaveChangesAsync();
+
+        var result = await AnalyzeAsync(db, "Python, SQL");
+
+        Assert.Equal(
+            [new OfferSalaryItem(EmploymentType.B2B, 20_000, 25_000, "PLN", SalaryPeriod.Month)],
+            result.Matches[0].Salaries);
+        Assert.Empty(result.Matches[1].Salaries);
     }
 
     [Fact]
