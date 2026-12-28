@@ -6,7 +6,14 @@ public sealed class MedianBaseline
     private readonly Dictionary<string, float> _byContract;
     private readonly float _overall;
 
-    public MedianBaseline(IReadOnlyList<SalaryInput> train)
+    public static IReadOnlyList<float> Predict(IReadOnlyList<SalaryInput> train, IReadOnlyList<SalaryInput> rows)
+    {
+        var baseline = new MedianBaseline(train);
+
+        return rows.Select(baseline.Predict).ToList();
+    }
+    
+    private MedianBaseline(IReadOnlyList<SalaryInput> train)
     {
         _byContractAndSeniority = train
             .GroupBy(r => (r.ContractType, r.Seniority))
@@ -17,7 +24,7 @@ public sealed class MedianBaseline
         _overall = Median(train.Select(r => r.Label));
     }
 
-    public float Predict(SalaryInput row)
+    private float Predict(SalaryInput row)
     {
         if (_byContractAndSeniority.TryGetValue((row.ContractType, row.Seniority), out var median))
         {
