@@ -39,7 +39,9 @@ Przed dodaniem źródła sprawdź jego regulamin, limity zapytań i wymagania at
 
 ## Warunki źródeł
 
-Obowiązują wszędzie, gdzie pokazujemy oferty (frontend, eksporty):
+Obowiązują wszędzie, gdzie pokazujemy oferty (frontend, eksporty).
+
+**Przechowywanie ofert:** Remote OK i SOLID.Jobs nie wymagają usuwania ofert. Zapisane oferty zostają w bazie bez limitu czasu, także po zniknięciu ze źródła i po upływie `validTo`, i można je pokazywać oraz liczyć w statystykach. Obowiązek usuwania dotyczy **tylko No Fluff Jobs** (punkty 4 i 7 niżej).
 
 **Remote OK** – przy każdej ofercie link do oryginału bez `rel="nofollow"` i podanie „Remote OK” jako źródła; nie wolno używać ich logo.
 
@@ -49,8 +51,7 @@ Obowiązują wszędzie, gdzie pokazujemy oferty (frontend, eksporty):
 - nie używamy logo SOLID.Jobs; logo firm (`companyLogoUrl`) też pomijamy (regulamin daje do nich prawo tylko SOLID),
 - nie przekazujemy ofert dalej (inne serwisy, Google Jobs / dane strukturalne `JobPosting`, LinkedIn),
 - nie zapisujemy danych osobowych rekruterów; z opisu pokazujemy krótki fragment,
-- projekt niekomercyjny (bez reklam i opłat), na prośbę SOLID usuwamy dane i przestajemy pobierać,
-- pokazujemy tylko aktualne oferty (`validTo`).
+- projekt niekomercyjny (bez reklam i opłat).
 
 Szczegóły techniczne SOLID.Jobs:
 
